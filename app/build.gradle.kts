@@ -1,18 +1,14 @@
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.compose)
+    alias(libs.plugins.recap.android.application)
+    alias(libs.plugins.recap.android.application.compose)
+    alias(libs.plugins.recap.hilt)
 }
 
 android {
     namespace = "com.thekalpeshpawar.recap"
-    compileSdk {
-        version = release(37)
-    }
 
     defaultConfig {
         applicationId = "com.thekalpeshpawar.recap"
-        minSdk = 26
-        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
@@ -25,13 +21,6 @@ android {
                 enable = false
             }
         }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-    buildFeatures {
-        compose = true
     }
 }
 

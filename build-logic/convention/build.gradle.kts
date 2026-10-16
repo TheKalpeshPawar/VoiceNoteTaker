@@ -89,10 +89,7 @@ gradlePlugin {
             id = libs.plugins.recap.android.room.get().pluginId
             implementationClass = "AndroidRoomConventionPlugin"
         }
-        register("androidFlavors") {
-            id = libs.plugins.recap.android.application.flavors.get().pluginId
-            implementationClass = "AndroidApplicationFlavorsConventionPlugin"
-        }
+
         register("androidLint") {
             id = libs.plugins.recap.android.lint.get().pluginId
             implementationClass = "AndroidLintConventionPlugin"

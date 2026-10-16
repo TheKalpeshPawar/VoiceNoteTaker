@@ -183,7 +183,6 @@ protobuf = { id = "com.google.protobuf", version.ref = "protobufPlugin" }
 # Plugins defined by this project
 recap-android-application = { id = "recap.android.application" }
 recap-android-application-compose = { id = "recap.android.application.compose" }
-recap-android-application-flavors = { id = "recap.android.application.flavors" }
 recap-android-feature-impl = { id = "recap.android.feature.impl" }
 recap-android-feature-api = { id = "recap.android.feature.api" }
 recap-android-library = { id = "recap.android.library" }

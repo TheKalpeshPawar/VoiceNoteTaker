@@ -11,7 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.thekalpeshpawar.recap.ui.theme.RecapTheme
+import com.thekalpeshpawar.recap.core.designsystem.theme.RecapTheme
+
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint

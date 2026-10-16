@@ -26,3 +26,12 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 rootProject.name = "Recap"
 include(":app")
+include(":core:common")
+include(":core:model")
+include(":core:ui")
+include(":core:designsystem")
+include(":core:network")
+include(":core:data")
+include(":core:database")
+include(":core:datastore")
+include(":core:testing")

@@ -16,11 +16,11 @@
 
 import com.android.build.api.dsl.LibraryExtension
 import com.android.build.api.variant.LibraryAndroidComponentsExtension
-import com.google.samples.apps.nowinandroid.configureGradleManagedDevices
-import com.google.samples.apps.nowinandroid.configureKotlinAndroid
-import com.google.samples.apps.nowinandroid.configurePrintApksTask
-import com.google.samples.apps.nowinandroid.disableUnnecessaryAndroidTests
-import com.google.samples.apps.nowinandroid.libs
+import com.thekalpeshpawar.recap.buildlogic.configureGradleManagedDevices
+import com.thekalpeshpawar.recap.buildlogic.configureKotlinAndroid
+import com.thekalpeshpawar.recap.buildlogic.configurePrintApksTask
+import com.thekalpeshpawar.recap.buildlogic.disableUnnecessaryAndroidTests
+import com.thekalpeshpawar.recap.buildlogic.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.apply

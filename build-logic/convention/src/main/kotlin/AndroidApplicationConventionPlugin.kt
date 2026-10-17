@@ -16,10 +16,10 @@
 
 import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
-import com.google.samples.apps.nowinandroid.configureBadgingTasks
-import com.google.samples.apps.nowinandroid.configureGradleManagedDevices
-import com.google.samples.apps.nowinandroid.configureKotlinAndroid
-import com.google.samples.apps.nowinandroid.configurePrintApksTask
+import com.thekalpeshpawar.recap.buildlogic.configureBadgingTasks
+import com.thekalpeshpawar.recap.buildlogic.configureGradleManagedDevices
+import com.thekalpeshpawar.recap.buildlogic.configureKotlinAndroid
+import com.thekalpeshpawar.recap.buildlogic.configurePrintApksTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.apply

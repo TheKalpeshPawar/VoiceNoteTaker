@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import com.thekalpeshpawar.recap.buildlogic.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.apply
@@ -26,7 +27,7 @@ class AndroidFeatureApiConventionPlugin : Plugin<Project> {
             apply(plugin = "org.jetbrains.kotlin.plugin.serialization")
 
             dependencies {
-                "api"(project(":core:navigation"))
+                "api"(libs.findLibrary("androidx.navigation.compose").get())
             }
         }
     }

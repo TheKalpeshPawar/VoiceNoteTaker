@@ -1,0 +1,73 @@
+package com.thekalpeshpawar.recap.core.network.di
+
+import com.thekalpeshpawar.recap.core.network.BuildConfig
+import com.thekalpeshpawar.recap.core.network.NetworkConfig
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import kotlinx.serialization.json.Json
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object NetworkModule {
+
+    @Provides
+    @Singleton
+    fun provideNetworkConfig(): NetworkConfig = NetworkConfig(
+        baseUrl = BuildConfig.GEMINI_BASE_URL.toHttpUrl(),
+        loggingEnabled = BuildConfig.DEBUG
+    )
+
+    @Provides
+    @Singleton
+    fun provideJson(): Json = Json {
+        ignoreUnknownKeys = true
+        explicitNulls = false
+    }
+
+    @Provides
+    @Singleton
+    fun provideOkHttpClient(
+        networkConfig: NetworkConfig
+    ) : OkHttpClient = OkHttpClient.Builder()
+        .addInterceptor(
+            HttpLoggingInterceptor().apply {
+                level = if(networkConfig.loggingEnabled) {
+                    HttpLoggingInterceptor.Level.BODY
+                } else {
+                    HttpLoggingInterceptor.Level.NONE
+                }
+                redactHeader("x-goog-api-key")
+            }
+        )
+        .connectTimeout(networkConfig.connectionTimeout)
+        .readTimeout(networkConfig.readTimeout)
+        .writeTimeout(networkConfig.writeTimeout)
+        .build()
+
+    @Provides
+    @Singleton
+    fun provideRetrofit(
+        networkConfig: NetworkConfig,
+        okHttpClient: OkHttpClient,
+        json: Json
+    ): Retrofit {
+        val retrofit = Retrofit.Builder()
+            .baseUrl(networkConfig.baseUrl)
+            .client(okHttpClient)
+            .addConverterFactory(
+                json.asConverterFactory("application/json".toMediaType())
+            ).build()
+
+        return retrofit
+    }
+
+}

@@ -1,9 +1,7 @@
 *.iml
 .gradle
 /local.properties
-.idea/*
-!.idea/codeStyles/
-!.idea/copyright/
+/.idea/*
 .DS_Store
 build/
 .kotlin/

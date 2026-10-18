@@ -1,0 +1,139 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "cbcbd95f2b64558bebe7ca955da1f7dd",
+    "entities": [
+      {
+        "tableName": "voice_notes",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`recordingId` TEXT NOT NULL, `title` TEXT NOT NULL, `titleEditedByUser` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `durationMs` INTEGER NOT NULL, `audioPath` TEXT, `waveform` BLOB, `processingModel` TEXT, `processingStatus` TEXT NOT NULL, `processingJob` TEXT, `failureReason` TEXT, `waitingReason` TEXT, `waitingModel` TEXT, `transientFailures` INTEGER NOT NULL, `remoteFileUri` TEXT, `remoteFileExpiresAt` INTEGER, `actionItemStatus` TEXT NOT NULL, `actionItemFailureReason` TEXT, `transcript` TEXT, `summary` TEXT, PRIMARY KEY(`recordingId`))",
+        "fields": [
+          {
+            "fieldPath": "recordingId",
+            "columnName": "recordingId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "title",
+            "columnName": "title",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "titleEditedByUser",
+            "columnName": "titleEditedByUser",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updatedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "durationMs",
+            "columnName": "durationMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "audioPath",
+            "columnName": "audioPath",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "waveform",
+            "columnName": "waveform",
+            "affinity": "BLOB"
+          },
+          {
+            "fieldPath": "processingModel",
+            "columnName": "processingModel",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "processingStatus",
+            "columnName": "processingStatus",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "processingJob",
+            "columnName": "processingJob",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "failureReason",
+            "columnName": "failureReason",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "waitingReason",
+            "columnName": "waitingReason",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "waitingModel",
+            "columnName": "waitingModel",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "transientFailures",
+            "columnName": "transientFailures",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "remoteFileUri",
+            "columnName": "remoteFileUri",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "remoteFileExpiresAt",
+            "columnName": "remoteFileExpiresAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "actionItemStatus",
+            "columnName": "actionItemStatus",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "actionItemFailureReason",
+            "columnName": "actionItemFailureReason",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "transcript",
+            "columnName": "transcript",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "summary",
+            "columnName": "summary",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "recordingId"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'cbcbd95f2b64558bebe7ca955da1f7dd')"
+    ]
+  }
+}

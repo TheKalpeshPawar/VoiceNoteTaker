@@ -8,3 +8,7 @@ plugins {
 android {
     namespace = "com.thekalpeshpawar.recap.core.database"
 }
+
+dependencies {
+    api(projects.core.model)
+}

@@ -5,5 +5,4 @@ import dagger.hilt.android.HiltAndroidApp
 
 
 @HiltAndroidApp
-class RecapApplication: Application() {
-}
+class RecapApplication: Application()

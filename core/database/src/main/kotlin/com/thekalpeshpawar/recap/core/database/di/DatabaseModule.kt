@@ -1,0 +1,30 @@
+package com.thekalpeshpawar.recap.core.database.di
+
+import android.content.Context
+import androidx.room.Room
+import com.thekalpeshpawar.recap.core.database.RecapDatabase
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+
+private const val RECAP_DATABASE_NAME = "recap-database"
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DatabaseModule {
+
+    @Provides
+    @Singleton
+    fun provideRecapDatabase(
+        @ApplicationContext context: Context
+    ): RecapDatabase = Room.databaseBuilder(
+        context,
+        RecapDatabase::class.java,
+        RECAP_DATABASE_NAME
+    ).build()
+
+}

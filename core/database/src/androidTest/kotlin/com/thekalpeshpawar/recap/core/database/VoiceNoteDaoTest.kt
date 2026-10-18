@@ -10,6 +10,7 @@ import org.junit.Before
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -37,6 +38,7 @@ class VoiceNoteDaoTest {
         val notes = listOf(
             olderReadyNote,
             newerPendingNote,
+            recordingInProgress,
         )
 
         val dao = mockDB.voiceNoteDao()
@@ -44,6 +46,7 @@ class VoiceNoteDaoTest {
         // WHEN
         dao.insertVoiceNote(notes[0])
         dao.insertVoiceNote(notes[1])
+        dao.insertVoiceNote(notes[2])
 
         val savedRecordings = dao.observeVoiceNoteCardRow()
             .first()
@@ -74,6 +77,8 @@ class VoiceNoteDaoTest {
         val renamedNote = dao.getVoiceNote(note.recordingId)
 
         assertEquals(newName, renamedNote?.title)
+        assertTrue(renamedNote?.titleEditedByUser == true)
+        assertEquals(updateTime, renamedNote?.updatedAt)
     }
 
     @Test

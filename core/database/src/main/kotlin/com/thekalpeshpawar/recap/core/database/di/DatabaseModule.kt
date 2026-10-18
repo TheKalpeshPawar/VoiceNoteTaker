@@ -3,6 +3,7 @@ package com.thekalpeshpawar.recap.core.database.di
 import android.content.Context
 import androidx.room.Room
 import com.thekalpeshpawar.recap.core.database.RecapDatabase
+import com.thekalpeshpawar.recap.core.database.dao.VoiceNoteDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -26,5 +27,11 @@ object DatabaseModule {
         RecapDatabase::class.java,
         RECAP_DATABASE_NAME
     ).build()
+
+    @Provides
+    @Singleton
+    fun provideVoiceNoteDao(
+        database: RecapDatabase
+    ): VoiceNoteDao = database.voiceNoteDao()
 
 }

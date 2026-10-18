@@ -1,0 +1,41 @@
+package com.thekalpeshpawar.recap.core.database.dao
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import com.thekalpeshpawar.recap.core.database.model.VoiceNoteCardRow
+import com.thekalpeshpawar.recap.core.database.model.VoiceNoteEntity
+import com.thekalpeshpawar.recap.core.model.ProcessingStatus
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface VoiceNoteDao {
+
+    @Insert
+    suspend fun insertVoiceNote(voiceNote: VoiceNoteEntity)
+
+    @Query(
+        "SELECT recordingId, title, createdAt, durationMs," +
+                "waveform, audioPath, processingStatus, waitingReason " +
+                "FROM voice_notes " +
+                "WHERE processingStatus != 'RECORDING' ORDER BY  createdAt DESC"
+    )
+    fun observeVoiceNoteCardRow(): Flow<List<VoiceNoteCardRow>>
+
+
+    @Query("SELECT * FROM voice_notes WHERE recordingId=:id")
+    fun observeVoiceNote(id: String): Flow<VoiceNoteEntity?>
+
+    @Query("SELECT * FROM voice_notes WHERE recordingId=:id")
+    suspend fun getVoiceNote(id: String): VoiceNoteEntity?
+
+    @Query("UPDATE voice_notes SET title = :title, titleEditedByUser = 1, updatedAt = :updateAt WHERE recordingId = :id ")
+    suspend fun renameVoiceNote(id: String, title: String, updateAt: Long)
+
+    @Query("UPDATE voice_notes SET processingStatus = :status, updatedAt = :updatedAt WHERE recordingId = :id")
+    suspend fun updateVoiceNoteStatus(id: String, status: ProcessingStatus, updatedAt: Long)
+
+    @Query("DELETE FROM voice_notes WHERE recordingId = :id")
+    suspend fun deleteVoiceNote(id: String)
+
+}

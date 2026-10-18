@@ -28,6 +28,7 @@ class VoiceNoteEntity(
     val remoteFileUri: String?,
     val remoteFileExpiresAt: Long?,
     val actionItemStatus: ActionItemStatus,
+    val actionItemTransientFailures: Int,
     val actionItemFailureReason: String?,
     val transcript: String?,
     val summary: String?

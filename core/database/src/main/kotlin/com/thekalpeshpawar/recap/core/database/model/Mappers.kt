@@ -28,6 +28,7 @@ fun VoiceNoteEntity.asExternalModel(): VoiceNote  = VoiceNote(
         Instant.fromEpochMilliseconds(it)
     },
     actionItemStatus = this.actionItemStatus,
+    actionItemTransientFailures = this.actionItemTransientFailures,
     actionItemFailureReason = this.actionItemFailureReason,
     transcript = this.transcript,
     summary = this.summary,
@@ -54,6 +55,7 @@ fun VoiceNote.asEntity(): VoiceNoteEntity = VoiceNoteEntity(
     remoteFileUri = this.remoteFileUri,
     remoteFileExpiresAt = this.remoteFileExpiresAt?.toEpochMilliseconds(),
     actionItemStatus = this.actionItemStatus,
+    actionItemTransientFailures = this.actionItemTransientFailures,
     actionItemFailureReason = this.actionItemFailureReason,
     transcript = this.transcript,
     summary = this.summary,

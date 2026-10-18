@@ -37,5 +37,4 @@ object DataStoreModule {
             context.dataStoreFile("recap_preferences.pb")
         }
 
-
 }

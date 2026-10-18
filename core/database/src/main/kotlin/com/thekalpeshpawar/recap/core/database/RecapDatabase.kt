@@ -2,6 +2,7 @@ package com.thekalpeshpawar.recap.core.database
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import com.thekalpeshpawar.recap.core.database.dao.VoiceNoteDao
 import com.thekalpeshpawar.recap.core.database.model.VoiceNoteEntity
 
 
@@ -13,5 +14,7 @@ import com.thekalpeshpawar.recap.core.database.model.VoiceNoteEntity
     exportSchema = true
 )
 abstract class RecapDatabase: RoomDatabase() {
+
+    abstract fun voiceNoteDao(): VoiceNoteDao
 
 }

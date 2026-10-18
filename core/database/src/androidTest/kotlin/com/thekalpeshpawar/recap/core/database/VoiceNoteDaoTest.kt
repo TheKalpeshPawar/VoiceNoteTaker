@@ -1,0 +1,147 @@
+package com.thekalpeshpawar.recap.core.database
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.thekalpeshpawar.recap.core.model.ProcessingStatus
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+
+
+class VoiceNoteDaoTest {
+
+    lateinit var mockDB: RecapDatabase
+
+    @Before
+    fun setUp() {
+        mockDB = Room.inMemoryDatabaseBuilder(
+            ApplicationProvider.getApplicationContext(),
+            RecapDatabase::class.java
+        ).build()
+    }
+
+    @After
+    fun tearDown() {
+        mockDB.close()
+    }
+
+    @Test
+    fun voiceNoteDaoInsertsAndRetrievesVoiceNote() = runTest {
+        // GIVEN
+        val notes = listOf(
+            olderReadyNote,
+            newerPendingNote,
+        )
+
+        val dao = mockDB.voiceNoteDao()
+
+        // WHEN
+        dao.insertVoiceNote(notes[0])
+        dao.insertVoiceNote(notes[1])
+
+        val savedRecordings = dao.observeVoiceNoteCardRow()
+            .first()
+        val pendingNote = dao.getVoiceNote(newerPendingNote.recordingId)
+
+        // THEN
+        assertEquals(2, savedRecordings.size)
+        assertEquals(notes[0].recordingId, savedRecordings[1].recordingId)
+        assertEquals(notes[1].recordingId, savedRecordings[0].recordingId)
+        assertEquals(notes[1].recordingId, pendingNote?.recordingId)
+    }
+
+    @Test
+    fun voiceNoteDaoRenamesCorrectly() = runTest {
+        // GIVEN
+        val note = olderReadyNote
+
+        val updateTime = note.createdAt + 60.minutes.inWholeMilliseconds
+        val newName = "renamed_old_note";
+
+        val dao = mockDB.voiceNoteDao()
+
+        // WHEN
+        dao.insertVoiceNote(note)
+        dao.renameVoiceNote(note.recordingId, newName, updateTime)
+
+        // THEN
+        val renamedNote = dao.getVoiceNote(note.recordingId)
+
+        assertEquals(newName, renamedNote?.title)
+    }
+
+    @Test
+    fun updatingStatusChangesNoteStatus() = runTest {
+        // GIVEN
+        val notes = listOf(
+            newerPendingNote,
+            recordingInProgress
+        )
+
+        val dao = mockDB.voiceNoteDao()
+
+        // WHEN
+        dao.insertVoiceNote(notes[0])
+        dao.insertVoiceNote(notes[1])
+
+
+        dao.updateVoiceNoteStatus(
+            notes[0].recordingId,
+            ProcessingStatus.PROCESSING,
+            notes[0].createdAt + 10.seconds.inWholeMilliseconds
+        )
+        // THEN
+        val processingPendingNote = dao.getVoiceNote(notes[0].recordingId)
+
+        assertEquals(ProcessingStatus.PROCESSING, processingPendingNote?.processingStatus)
+
+        // WHEN
+        dao.updateVoiceNoteStatus(
+            notes[0].recordingId,
+            ProcessingStatus.READY,
+            notes[0].createdAt + 30.seconds.inWholeMilliseconds
+        )
+        // THEN
+        val readPendingNote = dao.getVoiceNote(notes[0].recordingId)
+
+        assertEquals(ProcessingStatus.READY, readPendingNote?.processingStatus)
+
+        // WHEN
+        dao.updateVoiceNoteStatus(
+            notes[1].recordingId,
+            ProcessingStatus.PROCESSING,
+            notes[1].createdAt + 10.seconds.inWholeMilliseconds
+        )
+        // THEN
+        val processingRecordingNote = dao.getVoiceNote(notes[1].recordingId)
+
+        assertEquals(ProcessingStatus.PROCESSING, processingRecordingNote?.processingStatus)
+    }
+
+    @Test
+    fun deletingAVoiceNoteRemovesIt() = runTest {
+        // GIVEN
+        val note = olderReadyNote
+
+        val dao = mockDB.voiceNoteDao()
+
+        // WHEN
+        dao.insertVoiceNote(note)
+
+        //THEN
+        assertEquals(note.recordingId,dao.getVoiceNote(note.recordingId)?.recordingId)
+
+        // WHEN
+        dao.deleteVoiceNote(note.recordingId)
+
+        // THEN
+        assertNull(dao.getVoiceNote(note.recordingId))
+    }
+
+}

@@ -53,6 +53,7 @@ fun testVoiceNoteEntity(
     remoteFileUri = remoteFileUri,
     remoteFileExpiresAt = remoteFileExpiresAt,
     actionItemStatus = actionItemStatus,
+    actionItemTransientFailures = 0,
     actionItemFailureReason = actionItemFailureReason,
     transcript = transcript,
     summary = summary,

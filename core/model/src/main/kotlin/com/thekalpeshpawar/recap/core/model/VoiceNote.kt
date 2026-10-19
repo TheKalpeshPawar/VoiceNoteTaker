@@ -22,6 +22,7 @@ data class VoiceNote(
     val remoteFileUri: String?,
     val remoteFileExpiresAt: Instant?,
     val actionItemStatus: ActionItemStatus,
+    val actionItemTransientFailures: Int,
     val actionItemFailureReason: String?,
     val transcript: String?,
     val summary: String?,

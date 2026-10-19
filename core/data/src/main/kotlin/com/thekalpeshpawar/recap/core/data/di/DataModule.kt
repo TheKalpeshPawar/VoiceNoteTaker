@@ -1,0 +1,28 @@
+package com.thekalpeshpawar.recap.core.data.di
+
+import com.thekalpeshpawar.recap.core.data.repository.VoiceNoteRepository
+import com.thekalpeshpawar.recap.core.data.repository.impl.OfflineVoiceNoteRepositoryImpl
+import com.thekalpeshpawar.recap.core.data.util.ConnectivityManagerNetworkMonitor
+import com.thekalpeshpawar.recap.core.data.util.NetworkMonitor
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class DataModule {
+
+    @Binds
+    abstract fun bindVoiceNoteRepository(
+        impl: OfflineVoiceNoteRepositoryImpl
+    ): VoiceNoteRepository
+
+
+    @Binds
+    abstract fun bindNetworkMonitor(
+        impl: ConnectivityManagerNetworkMonitor
+    ): NetworkMonitor
+
+}

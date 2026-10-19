@@ -1,7 +1,12 @@
 package com.thekalpeshpawar.recap.core.database.model
 
+import androidx.room.PrimaryKey
+import com.thekalpeshpawar.recap.core.model.ActionItemStatus
+import com.thekalpeshpawar.recap.core.model.ProcessingJob
+import com.thekalpeshpawar.recap.core.model.ProcessingStatus
 import com.thekalpeshpawar.recap.core.model.VoiceNote
 import com.thekalpeshpawar.recap.core.model.VoiceNoteCard
+import com.thekalpeshpawar.recap.core.model.WaitingReason
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
@@ -28,6 +33,7 @@ fun VoiceNoteEntity.asExternalModel(): VoiceNote  = VoiceNote(
         Instant.fromEpochMilliseconds(it)
     },
     actionItemStatus = this.actionItemStatus,
+    actionItemTransientFailures = this.actionItemTransientFailures,
     actionItemFailureReason = this.actionItemFailureReason,
     transcript = this.transcript,
     summary = this.summary,
@@ -54,6 +60,7 @@ fun VoiceNote.asEntity(): VoiceNoteEntity = VoiceNoteEntity(
     remoteFileUri = this.remoteFileUri,
     remoteFileExpiresAt = this.remoteFileExpiresAt?.toEpochMilliseconds(),
     actionItemStatus = this.actionItemStatus,
+    actionItemTransientFailures = this.actionItemTransientFailures,
     actionItemFailureReason = this.actionItemFailureReason,
     transcript = this.transcript,
     summary = this.summary,

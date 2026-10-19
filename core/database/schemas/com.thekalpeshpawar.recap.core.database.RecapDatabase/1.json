@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "cbcbd95f2b64558bebe7ca955da1f7dd",
+    "identityHash": "18b649cfab465ca265ab35cf20aa0e93",
     "entities": [
       {
         "tableName": "voice_notes",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`recordingId` TEXT NOT NULL, `title` TEXT NOT NULL, `titleEditedByUser` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `durationMs` INTEGER NOT NULL, `audioPath` TEXT, `waveform` BLOB, `processingModel` TEXT, `processingStatus` TEXT NOT NULL, `processingJob` TEXT, `failureReason` TEXT, `waitingReason` TEXT, `waitingModel` TEXT, `transientFailures` INTEGER NOT NULL, `remoteFileUri` TEXT, `remoteFileExpiresAt` INTEGER, `actionItemStatus` TEXT NOT NULL, `actionItemFailureReason` TEXT, `transcript` TEXT, `summary` TEXT, PRIMARY KEY(`recordingId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`recordingId` TEXT NOT NULL, `title` TEXT NOT NULL, `titleEditedByUser` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `durationMs` INTEGER NOT NULL, `audioPath` TEXT, `waveform` BLOB, `processingModel` TEXT, `processingStatus` TEXT NOT NULL, `processingJob` TEXT, `failureReason` TEXT, `waitingReason` TEXT, `waitingModel` TEXT, `transientFailures` INTEGER NOT NULL, `remoteFileUri` TEXT, `remoteFileExpiresAt` INTEGER, `actionItemStatus` TEXT NOT NULL, `actionItemTransientFailures` INTEGER NOT NULL, `actionItemFailureReason` TEXT, `transcript` TEXT, `summary` TEXT, PRIMARY KEY(`recordingId`))",
         "fields": [
           {
             "fieldPath": "recordingId",
@@ -108,6 +108,12 @@
             "notNull": true
           },
           {
+            "fieldPath": "actionItemTransientFailures",
+            "columnName": "actionItemTransientFailures",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
             "fieldPath": "actionItemFailureReason",
             "columnName": "actionItemFailureReason",
             "affinity": "TEXT"
@@ -133,7 +139,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'cbcbd95f2b64558bebe7ca955da1f7dd')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '18b649cfab465ca265ab35cf20aa0e93')"
     ]
   }
 }

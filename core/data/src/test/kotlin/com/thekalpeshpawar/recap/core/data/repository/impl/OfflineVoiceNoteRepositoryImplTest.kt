@@ -6,8 +6,12 @@ import com.thekalpeshpawar.recap.core.data.repository.olderReadyNote
 import com.thekalpeshpawar.recap.core.model.ProcessingStatus
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.*
 import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -36,9 +40,9 @@ class OfflineVoiceNoteRepositoryImplTest {
         // THEN
         assertNotNull(fetchedNote)
 
-        assertEquals(newId, fetchedNote?.recordingId)
-        assertEquals(ProcessingStatus.RECORDING, fetchedNote?.processingStatus)
-        assertEquals(clock.now().toEpochMilliseconds(), fetchedNote?.createdAt?.toEpochMilliseconds())
+        assertEquals(newId, fetchedNote.recordingId)
+        assertEquals(ProcessingStatus.RECORDING, fetchedNote.processingStatus)
+        assertEquals(clock.now().toEpochMilliseconds(), fetchedNote.createdAt.toEpochMilliseconds())
 
     }
 
@@ -69,9 +73,9 @@ class OfflineVoiceNoteRepositoryImplTest {
         // THEN
         assertNotNull(note)
         assertNotNull(renamedNote)
-        assertEquals(note?.recordingId, renamedNote?.recordingId)
-        assertNotEquals(note?.title, renamedNote?.title)
-        assertTrue(renamedNote?.titleEditedByUser?:false)
+        assertEquals(note.recordingId, renamedNote.recordingId)
+        assertNotEquals(note.title, renamedNote.title)
+        assertTrue(renamedNote.titleEditedByUser)
     }
 
     @Test

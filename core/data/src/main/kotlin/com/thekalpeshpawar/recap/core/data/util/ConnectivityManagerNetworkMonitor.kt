@@ -40,18 +40,13 @@ class ConnectivityManagerNetworkMonitor @Inject constructor(
                     channel.trySend(false)
                 }
 
-                override fun onUnavailable() {
-                    super.onUnavailable()
-                    channel.trySend(false)
-                }
-
                 override fun onCapabilitiesChanged(
                     network: Network,
                     networkCapabilities: NetworkCapabilities
                 ) {
                     super.onCapabilitiesChanged(network, networkCapabilities)
                     val connected = networkCapabilities.hasCapability(
-                        NetworkCapabilities.NET_CAPABILITY_VALIDATED
+                        NetworkCapabilities.NET_CAPABILITY_INTERNET
                     )
                     channel.trySend(connected)
                 }
@@ -67,7 +62,7 @@ class ConnectivityManagerNetworkMonitor @Inject constructor(
 
     @RequiresPermission(Manifest.permission.ACCESS_NETWORK_STATE)
     private fun ConnectivityManager.isCurrentlyConnected(): Boolean = activeNetwork?.let { network ->
-            getNetworkCapabilities(network)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+            getNetworkCapabilities(network)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
         } ?: false
 
 }

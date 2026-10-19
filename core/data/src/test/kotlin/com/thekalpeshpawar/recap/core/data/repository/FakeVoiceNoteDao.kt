@@ -1,0 +1,103 @@
+package com.thekalpeshpawar.recap.core.data.repository
+
+import com.thekalpeshpawar.recap.core.database.dao.VoiceNoteDao
+import com.thekalpeshpawar.recap.core.database.model.VoiceNoteCardRow
+import com.thekalpeshpawar.recap.core.database.model.VoiceNoteEntity
+import com.thekalpeshpawar.recap.core.model.ProcessingStatus
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+
+
+class FakeVoiceNoteDao: VoiceNoteDao {
+
+    private val rows =
+        MutableStateFlow<Map<String, VoiceNoteEntity>>(emptyMap())
+
+    override suspend fun insertVoiceNote(voiceNote: VoiceNoteEntity) {
+        rows.update {
+            it + (voiceNote.recordingId to voiceNote)
+        }
+    }
+
+    override fun observeVoiceNoteCardRow(): Flow<List<VoiceNoteCardRow>> =
+        rows.map {notes ->
+            notes.values.filter { it.processingStatus!= ProcessingStatus.RECORDING }
+                .sortedByDescending {it.createdAt}
+                .map { it.asCardRow() }
+        }
+
+
+    override fun observeVoiceNote(id: String): Flow<VoiceNoteEntity?>  = rows.map { it[id] }
+
+    override suspend fun getVoiceNote(id: String): VoiceNoteEntity? = rows.value[id]
+
+    override suspend fun renameVoiceNote(
+        id: String,
+        title: String,
+        updatedAt: Long
+    ) {
+        rows.update { notes->
+            val note = notes[id]?:return@update notes
+            notes + (id to note.copyWith(title = title, titleEditedByUser = true, updatedAt = updatedAt))
+        }
+    }
+
+    override suspend fun updateVoiceNoteStatus(
+        id: String,
+        status: ProcessingStatus,
+        updatedAt: Long
+    ) {
+        rows.update { notes->
+            val note = notes[id]?:return@update notes
+            notes + (id to note.copyWith(processingStatus = status, updatedAt = updatedAt))
+        }
+    }
+
+    override suspend fun deleteVoiceNote(id: String) {
+        rows.update { it - id }
+    }
+
+    private fun VoiceNoteEntity.asCardRow() = VoiceNoteCardRow(
+        recordingId = recordingId,
+        title = title,
+        createdAt = createdAt,
+        durationMs = durationMs,
+        waveform = waveform,
+        audioPath = audioPath,
+        processingStatus = processingStatus,
+        waitingReason = waitingReason,
+    )
+
+    private fun VoiceNoteEntity.copyWith(
+        title: String = this.title,
+        titleEditedByUser: Boolean = this.titleEditedByUser,
+        processingStatus: ProcessingStatus = this.processingStatus,
+        updatedAt: Long = this.updatedAt,
+    ) = VoiceNoteEntity(
+        recordingId = recordingId,
+        title = title,
+        titleEditedByUser = titleEditedByUser,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
+        durationMs = durationMs,
+        audioPath = audioPath,
+        waveform = waveform,
+        processingModel = processingModel,
+        processingStatus = processingStatus,
+        processingJob = processingJob,
+        failureReason = failureReason,
+        waitingReason = waitingReason,
+        waitingModel = waitingModel,
+        transientFailures = transientFailures,
+        remoteFileUri = remoteFileUri,
+        remoteFileExpiresAt = remoteFileExpiresAt,
+        actionItemStatus = actionItemStatus,
+        actionItemTransientFailures = actionItemTransientFailures,
+        actionItemFailureReason = actionItemFailureReason,
+        transcript = transcript,
+        summary = summary,
+    )
+
+}

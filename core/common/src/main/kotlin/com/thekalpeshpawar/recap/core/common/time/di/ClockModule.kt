@@ -4,7 +4,6 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import javax.inject.Singleton
 import kotlin.time.Clock
 
 @Module
@@ -12,6 +11,5 @@ import kotlin.time.Clock
 object ClockModule {
 
     @Provides
-    @Singleton
     fun provideClock(): Clock = Clock.System
 }

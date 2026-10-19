@@ -29,8 +29,8 @@ interface VoiceNoteDao {
     @Query("SELECT * FROM voice_notes WHERE recordingId=:id")
     suspend fun getVoiceNote(id: String): VoiceNoteEntity?
 
-    @Query("UPDATE voice_notes SET title = :title, titleEditedByUser = 1, updatedAt = :updateAt WHERE recordingId = :id ")
-    suspend fun renameVoiceNote(id: String, title: String, updateAt: Long)
+    @Query("UPDATE voice_notes SET title = :title, titleEditedByUser = 1, updatedAt = :updatedAt WHERE recordingId = :id ")
+    suspend fun renameVoiceNote(id: String, title: String, updatedAt: Long)
 
     @Query("UPDATE voice_notes SET processingStatus = :status, updatedAt = :updatedAt WHERE recordingId = :id")
     suspend fun updateVoiceNoteStatus(id: String, status: ProcessingStatus, updatedAt: Long)

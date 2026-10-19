@@ -17,11 +17,11 @@ import kotlin.time.Clock
 
 
 class OfflineVoiceNoteRepositoryImpl @Inject constructor(
-    private val clock: Clock.System,
+    private val clock: Clock,
     private val voiceNoteDao: VoiceNoteDao
 ): VoiceNoteRepository {
 
-    override suspend fun createVoiceNote(processingModel: String): String {
+    override suspend fun createVoiceNote(processingModel: String?): String {
 
         val recordingId = UUID.randomUUID().toString()
 
@@ -42,7 +42,7 @@ class OfflineVoiceNoteRepositoryImpl @Inject constructor(
             actionItemTransientFailures = 0,
             audioPath = null,
             waveform = null,
-            processingModel = null,
+            processingModel = processingModel,
             processingJob = null,
             failureReason = null,
             waitingReason = null,

@@ -1,0 +1,41 @@
+{
+  "status": "completed",
+  "usage": {
+    "total_tokens": 560,
+    "total_input_tokens": 470,
+    "input_tokens_by_modality": [
+      {
+        "modality": "text",
+        "tokens": 82
+      },
+      {
+        "modality": "audio",
+        "tokens": 388
+      }
+    ],
+    "total_cached_tokens": 0,
+    "total_output_tokens": 90,
+    "total_tool_use_tokens": 0,
+    "total_thought_tokens": 0
+  },
+  "created": "2026-10-17T12:25:16Z",
+  "updated": "2026-10-17T12:25:16Z",
+  "service_tier": "standard",
+  "steps": [
+    {
+      "signature": "EmAKXgFpFH0TWcN0LoPLsrsiH4piD/mz2s39QgiZg8x3ptfWQ+voRgi8xrHMCgs9TzXt05nePmkEEGi4rWfYiNmlJFR6bBqwuXPYxi80+iMmj56due0IK1II+5+o8n2yYEE=",
+      "type": "thought"
+    },
+    {
+      "content": [
+        {
+          "text": "{\n  \"transcript\": \"This is a test recording for testing Gemini transcription abilities. This is the first clip. We are going to test more clips. This is the first clip in the test.\",\n  \"title\": \"Test Recording for Transcription\",\n  \"summary\": \"This is a test recording created to evaluate Gemini's transcription capabilities. The speaker notes that this is the first of multiple clips that will be tested.\"\n}",
+          "type": "text"
+        }
+      ],
+      "type": "model_output"
+    }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.5-flash-lite"
+}

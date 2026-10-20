@@ -1,0 +1,15 @@
+{
+  "file": {
+    "name": "files/1fnchtq4pez2",
+    "displayName": "rest-spike-recording",
+    "mimeType": "audio/mp4",
+    "sizeBytes": "193273",
+    "createTime": "2026-10-17T12:25:09.078048Z",
+    "updateTime": "2026-10-17T12:25:09.078048Z",
+    "expirationTime": "2026-10-19T12:25:07.400781552Z",
+    "sha256Hash": "MWY0ODAxYWZmZmI1NjhmNzAwM2Q5MWJmN2IxODNkN2ViYjUwMjNiYzQ2YTNiMDUzOTFhOGRhMzc2MTAyNzljYw==",
+    "uri": "https://generativelanguage.googleapis.com/v1beta/files/1fnchtq4pez2",
+    "state": "ACTIVE",
+    "source": "UPLOADED"
+  }
+}

@@ -2,6 +2,8 @@ package com.thekalpeshpawar.recap.core.network.di
 
 import com.thekalpeshpawar.recap.core.network.BuildConfig
 import com.thekalpeshpawar.recap.core.network.NetworkConfig
+import com.thekalpeshpawar.recap.core.network.retrofit.GeminiApi
+import com.thekalpeshpawar.recap.core.network.retrofit.GeminiFileApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -69,5 +71,16 @@ object NetworkModule {
 
         return retrofit
     }
+
+    @Provides
+    @Singleton
+    fun provideGeminiApi(retrofit: Retrofit): GeminiApi =
+        retrofit.create(GeminiApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideGeminiFilesApi(retrofit: Retrofit): GeminiFileApi =
+        retrofit.create(GeminiFileApi::class.java)
+
 
 }

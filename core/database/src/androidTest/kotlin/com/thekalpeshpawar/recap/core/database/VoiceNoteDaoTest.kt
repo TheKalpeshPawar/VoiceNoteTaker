@@ -77,8 +77,8 @@ class VoiceNoteDaoTest {
         val renamedNote = dao.getVoiceNote(note.recordingId)
 
         assertEquals(newName, renamedNote?.title)
-        assertTrue(renamedNote?.titleEditedByUser == true)
-        assertEquals(updateTime, renamedNote?.updatedAt)
+        assertTrue(renamedNote?.titleEditedByUser?:false)
+        assertEquals(updateTime, renamedNote.updatedAt)
     }
 
     @Test

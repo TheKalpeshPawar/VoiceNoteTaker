@@ -48,9 +48,9 @@ class RetrofitGeminiApiNetwork @Inject constructor(
         val code = uploadStartResponse.code()
         val headers = uploadStartResponse.headers()
         val chunkSize = headers["x-goog-upload-chunk-granularity"]
-            ?.toLongOrNull()
-            ?.takeIf { it > 0 }
-            ?: DEFAULT_CHUNK_SIZE
+            ?.toLongOrNull()?.takeIf {
+                it>0L
+            } ?: DEFAULT_CHUNK_SIZE
         val uploadUrl = headers["x-goog-upload-url"]
             ?: throw NetworkError.NotRetryable(
                 httpCode = code,

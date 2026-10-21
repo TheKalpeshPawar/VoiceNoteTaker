@@ -14,7 +14,6 @@ import retrofit2.http.Url
 
 interface GeminiFileApi {
 
-
     @POST("upload/v1beta/files")
     @Headers(
         "X-Goog-Upload-Protocol: resumable",

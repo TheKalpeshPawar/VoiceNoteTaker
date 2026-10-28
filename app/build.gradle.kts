@@ -27,6 +27,9 @@ android {
 dependencies {
     implementation(projects.core.designsystem)
 
+    implementation(projects.feature.voicenotes.api)
+    implementation(projects.feature.voicenotes.impl)
+
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
@@ -39,4 +42,6 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+
+    implementation(libs.androidx.navigation.compose)
 }

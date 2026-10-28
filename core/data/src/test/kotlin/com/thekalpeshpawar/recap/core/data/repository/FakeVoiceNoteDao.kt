@@ -43,6 +43,27 @@ class FakeVoiceNoteDao: VoiceNoteDao {
         }
     }
 
+    override suspend fun getInterruptedAudioPaths(startedBefore: Long): List<String> =
+        rows.value.values
+            .filter { it.processingStatus == ProcessingStatus.RECORDING && it.createdAt < startedBefore }
+            .mapNotNull { it.audioPath }
+
+    override suspend fun failInterruptedVoiceNotes(startedBefore: Long, reason: String, updatedAt: Long) {
+        rows.update { notes ->
+            notes.mapValues { (_, note) ->
+                if (note.processingStatus == ProcessingStatus.RECORDING && note.createdAt < startedBefore) {
+                    note.copyWith(
+                        processingStatus = ProcessingStatus.FAILED,
+                        failureReason = reason,
+                        updatedAt = updatedAt
+                    )
+                } else {
+                    note
+                }
+            }
+        }
+    }
+
     override fun observeVoiceNoteCardRow(): Flow<List<VoiceNoteCardRow>> =
         rows.map {notes ->
             notes.values.filter { it.processingStatus!= ProcessingStatus.RECORDING }
@@ -98,6 +119,7 @@ class FakeVoiceNoteDao: VoiceNoteDao {
         durationMs: Long = this.durationMs,
         waveform: ByteArray? = this.waveform,
         processingStatus: ProcessingStatus = this.processingStatus,
+        failureReason: String? = this.failureReason,
         updatedAt: Long = this.updatedAt,
     ) = VoiceNoteEntity(
         recordingId = recordingId,

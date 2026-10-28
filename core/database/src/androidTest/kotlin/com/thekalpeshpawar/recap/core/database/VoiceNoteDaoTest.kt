@@ -3,6 +3,7 @@ package com.thekalpeshpawar.recap.core.database
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.thekalpeshpawar.recap.core.database.dao.VoiceNoteDao
+import com.thekalpeshpawar.recap.core.model.FailureReasons
 import com.thekalpeshpawar.recap.core.model.ProcessingStatus
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -184,6 +185,50 @@ class VoiceNoteDaoTest {
     }
 
     @Test
+    fun interruptedAudioPathsCoverOnlyRecordingsBeforeTheCutOffWithAPath() = runTest {
+
+        // GIVEN
+        insertInterruptionScenario()
+
+        // WHEN
+        val audioPaths = dao.getInterruptedAudioPaths(startedBefore = OCT_18_0815)
+
+        // THEN
+        assertEquals(listOf("recordings/interrupted.m4a"), audioPaths)
+    }
+
+    @Test
+    fun failingInterruptedVoiceNotesChangesOnlyRecordingsBeforeTheCutOff() = runTest {
+
+        // GIVEN
+        insertInterruptionScenario()
+        val updateTime = OCT_18_0815 + 1.minutes.inWholeMilliseconds
+
+        // WHEN
+        dao.failInterruptedVoiceNotes(
+            startedBefore = OCT_18_0815,
+            reason = FailureReasons.RECORDING_INTERRUPTED,
+            updatedAt = updateTime
+        )
+
+        // THEN
+        val failed = dao.getVoiceNote("interrupted")
+        assertEquals(ProcessingStatus.FAILED, failed?.processingStatus)
+        assertEquals(FailureReasons.RECORDING_INTERRUPTED, failed?.failureReason)
+        assertEquals(updateTime, failed?.updatedAt)
+
+        assertEquals(ProcessingStatus.FAILED, dao.getVoiceNote("interrupted-no-audio")?.processingStatus)
+
+        val current = dao.getVoiceNote(recordingInProgress.recordingId)
+        assertEquals(ProcessingStatus.RECORDING, current?.processingStatus)
+        assertNull(current?.failureReason)
+
+        val ready = dao.getVoiceNote(olderReadyNote.recordingId)
+        assertEquals(ProcessingStatus.READY, ready?.processingStatus)
+        assertNull(ready?.failureReason)
+    }
+
+    @Test
     fun deletingAVoiceNoteRemovesIt() = runTest {
         // GIVEN
         val note = olderReadyNote
@@ -199,6 +244,28 @@ class VoiceNoteDaoTest {
 
         // THEN
         assertNull(dao.getVoiceNote(note.recordingId))
+    }
+
+    private suspend fun insertInterruptionScenario() {
+        dao.insertVoiceNote(
+            testVoiceNoteEntity(
+                recordingId = "interrupted",
+                createdAt = OCT_17_1405,
+                durationMs = 0L,
+                waveform = null,
+                processingStatus = ProcessingStatus.RECORDING,
+            )
+        )
+        dao.insertVoiceNote(
+            testVoiceNoteEntity(
+                recordingId = "interrupted-no-audio",
+                createdAt = OCT_17_1405,
+                audioPath = null,
+                processingStatus = ProcessingStatus.RECORDING,
+            )
+        )
+        dao.insertVoiceNote(recordingInProgress)
+        dao.insertVoiceNote(olderReadyNote)
     }
 
 }

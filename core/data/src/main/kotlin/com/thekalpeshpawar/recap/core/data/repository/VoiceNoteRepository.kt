@@ -5,6 +5,7 @@ import com.thekalpeshpawar.recap.core.model.VoiceNote
 import com.thekalpeshpawar.recap.core.model.VoiceNoteCard
 import kotlinx.coroutines.flow.Flow
 import kotlin.time.Duration
+import kotlin.time.Instant
 
 
 interface VoiceNoteRepository {
@@ -20,6 +21,8 @@ interface VoiceNoteRepository {
         duration: Duration,
         waveform: List<Int>,
     )
+
+    suspend fun failInterruptedRecordings(startedBefore: Instant): List<String>
 
     fun observeCards(): Flow<List<VoiceNoteCard>>
 

@@ -1,9 +1,14 @@
 package com.thekalpeshpawar.recap.core.data.repository.impl
 
 import com.thekalpeshpawar.recap.core.data.repository.FakeVoiceNoteDao
+import com.thekalpeshpawar.recap.core.data.repository.OCT_17_1405
+import com.thekalpeshpawar.recap.core.data.repository.OCT_18_0815
 import com.thekalpeshpawar.recap.core.data.repository.newerPendingNote
 import com.thekalpeshpawar.recap.core.data.repository.olderReadyNote
+import com.thekalpeshpawar.recap.core.data.repository.recordingInProgress
+import com.thekalpeshpawar.recap.core.data.repository.testVoiceNoteEntity
 import com.thekalpeshpawar.recap.core.data.repository.testWaveform
+import com.thekalpeshpawar.recap.core.model.FailureReasons
 import com.thekalpeshpawar.recap.core.model.ProcessingStatus
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -235,6 +240,62 @@ class OfflineVoiceNoteRepositoryImplTest {
         assertNull(deletedNote)
         assertEquals(1, cards.size)
         assertEquals(newerPendingNote.recordingId, cards[0].recordingId)
+    }
+
+    @Test
+    fun `OfflineVoiceNoteRepositoryImpl fails only recordings interrupted before the cut-off`() = runTest {
+
+        // GIVEN
+        val dao = FakeVoiceNoteDao()
+
+        val voiceNoteRepository = OfflineVoiceNoteRepositoryImpl(
+            clock = clock,
+            voiceNoteDao = dao
+        )
+
+        val interrupted = testVoiceNoteEntity(
+            recordingId = "interrupted",
+            createdAt = OCT_17_1405,
+            durationMs = 0L,
+            waveform = null,
+            processingStatus = ProcessingStatus.RECORDING,
+        )
+        val interruptedWithoutAudio = testVoiceNoteEntity(
+            recordingId = "interrupted-no-audio",
+            createdAt = OCT_17_1405,
+            audioPath = null,
+            processingStatus = ProcessingStatus.RECORDING,
+        )
+
+        dao.insertVoiceNote(interrupted)
+        dao.insertVoiceNote(interruptedWithoutAudio)
+        dao.insertVoiceNote(recordingInProgress)
+        dao.insertVoiceNote(olderReadyNote)
+
+        // WHEN
+        val audioPaths = voiceNoteRepository.failInterruptedRecordings(
+            startedBefore = Instant.fromEpochMilliseconds(OCT_18_0815)
+        )
+
+        // THEN
+        assertEquals(listOf("recordings/interrupted.m4a"), audioPaths)
+
+        val failed = voiceNoteRepository.observeVoiceCard(interrupted.recordingId).first()
+        assertNotNull(failed)
+        assertEquals(ProcessingStatus.FAILED, failed.processingStatus)
+        assertEquals(FailureReasons.RECORDING_INTERRUPTED, failed.failureReason)
+        assertEquals(clock.now(), failed.updatedAt)
+
+        val failedWithoutAudio = voiceNoteRepository.observeVoiceCard(interruptedWithoutAudio.recordingId).first()
+        assertEquals(ProcessingStatus.FAILED, failedWithoutAudio?.processingStatus)
+
+        val current = voiceNoteRepository.observeVoiceCard(recordingInProgress.recordingId).first()
+        assertEquals(ProcessingStatus.RECORDING, current?.processingStatus)
+        assertNull(current?.failureReason)
+
+        val ready = voiceNoteRepository.observeVoiceCard(olderReadyNote.recordingId).first()
+        assertEquals(ProcessingStatus.READY, ready?.processingStatus)
+        assertNull(ready?.failureReason)
     }
 
     private class MovingClock(var current: Instant) : Clock {

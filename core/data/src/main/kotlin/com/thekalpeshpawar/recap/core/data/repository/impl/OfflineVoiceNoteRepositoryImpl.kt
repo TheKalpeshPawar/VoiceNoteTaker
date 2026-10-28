@@ -6,6 +6,7 @@ import com.thekalpeshpawar.recap.core.database.dao.VoiceNoteDao
 import com.thekalpeshpawar.recap.core.database.model.VoiceNoteEntity
 import com.thekalpeshpawar.recap.core.database.model.asExternalModel
 import com.thekalpeshpawar.recap.core.model.ActionItemStatus
+import com.thekalpeshpawar.recap.core.model.FailureReasons
 import com.thekalpeshpawar.recap.core.model.ProcessingStatus
 import com.thekalpeshpawar.recap.core.model.VoiceNote
 import com.thekalpeshpawar.recap.core.model.VoiceNoteCard
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Instant
 
 
 class OfflineVoiceNoteRepositoryImpl @Inject constructor(
@@ -73,6 +75,20 @@ class OfflineVoiceNoteRepositoryImpl @Inject constructor(
             }.toByteArray(),
             updatedAt = currEpocMilliSec
         )
+    }
+
+    override suspend fun failInterruptedRecordings(startedBefore: Instant): List<String> {
+        val cutOff = startedBefore.toEpochMilliseconds()
+
+        val audioPaths = voiceNoteDao.getInterruptedAudioPaths(cutOff)
+
+        voiceNoteDao.failInterruptedVoiceNotes(
+            startedBefore = cutOff,
+            reason = FailureReasons.RECORDING_INTERRUPTED,
+            updatedAt = clock.now().toEpochMilliseconds()
+        )
+
+        return audioPaths
     }
 
     override fun observeVoiceCard(id: String): Flow<VoiceNote?> = voiceNoteDao.observeVoiceNote(id)

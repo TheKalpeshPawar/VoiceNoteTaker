@@ -28,6 +28,19 @@ interface VoiceNoteDao {
     )
 
     @Query(
+        "SELECT audioPath FROM voice_notes " +
+                "WHERE processingStatus = 'RECORDING' AND createdAt < :startedBefore AND audioPath IS NOT NULL"
+    )
+    suspend fun getInterruptedAudioPaths(startedBefore: Long): List<String>
+
+    @Query(
+        "UPDATE voice_notes " +
+                "SET processingStatus = 'FAILED', failureReason = :reason, updatedAt = :updatedAt " +
+                "WHERE processingStatus = 'RECORDING' AND createdAt < :startedBefore"
+    )
+    suspend fun failInterruptedVoiceNotes(startedBefore: Long, reason: String, updatedAt: Long)
+
+    @Query(
         "SELECT recordingId, title, createdAt, durationMs," +
                 "waveform, audioPath, processingStatus, waitingReason " +
                 "FROM voice_notes " +

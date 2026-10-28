@@ -7,3 +7,8 @@ enum class ProcessingStatus {
     READY,
     FAILED
 }
+
+
+object FailureReasons {
+    const val RECORDING_INTERRUPTED = "RECORDING_INTERRUPTED"
+}

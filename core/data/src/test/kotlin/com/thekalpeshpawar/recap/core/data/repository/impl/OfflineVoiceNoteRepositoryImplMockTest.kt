@@ -27,6 +27,9 @@ class OfflineVoiceNoteRepositoryImplMockTest {
         override fun now(): Instant = now
     }
 
+    private val recordingId = "test-id"
+    private val model = "test-model"
+    private val recordingPath = "/recordings/test-id.m4a"
 
     private val dao: VoiceNoteDao = mock()
     private val repository = OfflineVoiceNoteRepositoryImpl(
@@ -35,33 +38,40 @@ class OfflineVoiceNoteRepositoryImplMockTest {
     )
 
     @Test
-    fun `createVoiceNote inserts a recording row and returns its id`() = runTest {
+    fun `createVoiceNote inserts a recording row`() = runTest {
 
         // WHEN
-        val id = repository.createVoiceNote("test-model")
+
+        repository.createVoiceNote(
+            recordingId = recordingId,
+            processingModel = model,
+            audioPath = recordingPath
+        )
 
         //THEN
         val captor = argumentCaptor<VoiceNoteEntity>()
         verify(dao).insertVoiceNote(captor.capture())
         val inserted = captor.firstValue
 
-        assertEquals(id, inserted.recordingId)
+        assertEquals(recordingId, inserted.recordingId)
+        assertEquals(recordingPath, inserted.audioPath)
         assertEquals(ProcessingStatus.RECORDING, inserted.processingStatus)
         assertEquals(ActionItemStatus.NONE, inserted.actionItemStatus)
-        assertEquals("test-model", inserted.processingModel)
+        assertEquals(model, inserted.processingModel)
         assertEquals(now.toEpochMilliseconds(), inserted.createdAt)
     }
 
     @Test
     fun `observeCards maps dao rows to cards`() = runTest {
         // GIVEN
+
         val row = VoiceNoteCardRow(
-            recordingId = "note-1",
+            recordingId = recordingId,
             title = "Sprint review",
             createdAt = now.toEpochMilliseconds(),
             durationMs = 95_000L,
             waveform = byteArrayOf(10, 50, 100),
-            audioPath = "recordings/note-1.m4a",
+            audioPath = recordingPath,
             processingStatus = ProcessingStatus.READY,
             waitingReason = null,
         )
@@ -72,7 +82,8 @@ class OfflineVoiceNoteRepositoryImplMockTest {
         val card = repository.observeCards().first().single()
 
         //THEN
-        assertEquals("note-1", card.recordingId)
+        assertEquals(recordingId, card.recordingId)
+        assertEquals(recordingPath, card.audioPath)
         assertEquals(now, card.createdAt)
         assertEquals(95_000.milliseconds, card.duration)
         assertEquals(listOf(10, 50, 100), card.waveform)

@@ -11,7 +11,6 @@ import com.thekalpeshpawar.recap.core.model.VoiceNote
 import com.thekalpeshpawar.recap.core.model.VoiceNoteCard
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import java.util.UUID
 import javax.inject.Inject
 import kotlin.time.Clock
 
@@ -21,26 +20,27 @@ class OfflineVoiceNoteRepositoryImpl @Inject constructor(
     private val voiceNoteDao: VoiceNoteDao
 ): VoiceNoteRepository {
 
-    override suspend fun createVoiceNote(processingModel: String?): String {
-
-        val recordingId = UUID.randomUUID().toString()
-
-        val currEpocSec = clock.now().toEpochMilliseconds()
-        val timestamp = currEpocSec.getTimeStamp()
+    override suspend fun createVoiceNote(
+        recordingId: String,
+        processingModel: String?,
+        audioPath: String,
+    ) {
+        val currEpocMilliSec = clock.now().toEpochMilliseconds()
+        val timestamp = currEpocMilliSec.getTimeStamp()
         val title = "Recording_$timestamp"
 
         val entity = VoiceNoteEntity(
             recordingId = recordingId,
             title = title,
             titleEditedByUser = false,
-            createdAt = currEpocSec,
-            updatedAt = currEpocSec,
+            createdAt = currEpocMilliSec,
+            updatedAt = currEpocMilliSec,
             durationMs = 0L,
             processingStatus = ProcessingStatus.RECORDING,
             transientFailures = 0,
             actionItemStatus = ActionItemStatus.NONE,
             actionItemTransientFailures = 0,
-            audioPath = null,
+            audioPath = audioPath,
             waveform = null,
             processingModel = processingModel,
             processingJob = null,
@@ -55,7 +55,6 @@ class OfflineVoiceNoteRepositoryImpl @Inject constructor(
         )
 
         voiceNoteDao.insertVoiceNote(entity)
-        return recordingId
     }
 
     override fun observeVoiceCard(id: String): Flow<VoiceNote?> = voiceNoteDao.observeVoiceNote(id)

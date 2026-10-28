@@ -8,7 +8,11 @@ import kotlinx.coroutines.flow.Flow
 
 interface VoiceNoteRepository {
 
-    suspend fun createVoiceNote(processingModel: String?): String
+    suspend fun createVoiceNote(
+        recordingId: String,
+        processingModel: String?,
+        audioPath: String
+    )
 
     fun observeCards(): Flow<List<VoiceNoteCard>>
 

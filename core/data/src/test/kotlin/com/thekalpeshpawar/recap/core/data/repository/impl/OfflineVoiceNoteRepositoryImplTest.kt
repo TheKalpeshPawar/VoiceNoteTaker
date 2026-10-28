@@ -15,9 +15,13 @@ import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
 
+
 class OfflineVoiceNoteRepositoryImplTest {
 
+    val testRecordingId = "test-id"
     val model = "test-model"
+    val recordingPath = "/recordings/test-id.m4a"
+
     val clock = object : Clock {
         override fun now(): Instant = Instant.parse("2026-10-18T09:05:00Z")
     }
@@ -34,13 +38,19 @@ class OfflineVoiceNoteRepositoryImplTest {
         )
 
         // WHEN
-        val newId = voiceNoteRepository.createVoiceNote(model)
-        val fetchedNote = voiceNoteRepository.observeVoiceCard(newId).first()
+        voiceNoteRepository.createVoiceNote(
+            recordingId = testRecordingId,
+            processingModel = model,
+            audioPath = recordingPath
+        )
+
+        val fetchedNote = voiceNoteRepository.observeVoiceCard(testRecordingId).first()
 
         // THEN
         assertNotNull(fetchedNote)
 
-        assertEquals(newId, fetchedNote.recordingId)
+        assertEquals(testRecordingId, fetchedNote.recordingId)
+        assertEquals(recordingPath, fetchedNote.audioPath)
         assertEquals(ProcessingStatus.RECORDING, fetchedNote.processingStatus)
         assertEquals(clock.now().toEpochMilliseconds(), fetchedNote.createdAt.toEpochMilliseconds())
 
@@ -60,15 +70,19 @@ class OfflineVoiceNoteRepositoryImplTest {
         val testName = "test-name"
 
         // WHEN
-        val newId = voiceNoteRepository.createVoiceNote(model)
-        val note = voiceNoteRepository.observeVoiceCard(newId).first()
+        voiceNoteRepository.createVoiceNote(
+            recordingId = testRecordingId,
+            processingModel = model,
+            audioPath = recordingPath
+        )
+        val note = voiceNoteRepository.observeVoiceCard(testRecordingId).first()
 
         voiceNoteRepository.renameVoiceNote(
-            newId,
+            testRecordingId,
             testName
         )
 
-        val renamedNote = voiceNoteRepository.observeVoiceCard(newId).first()
+        val renamedNote = voiceNoteRepository.observeVoiceCard(testRecordingId).first()
 
         // THEN
         assertNotNull(note)
@@ -90,21 +104,25 @@ class OfflineVoiceNoteRepositoryImplTest {
             voiceNoteDao = dao
         )
 
-        val newId = voiceNoteRepository.createVoiceNote(model)
+        voiceNoteRepository.createVoiceNote(
+            recordingId = testRecordingId,
+            processingModel = model,
+            audioPath = recordingPath
+        )
         val cardsWhileRecording = voiceNoteRepository.observeCards().first()
 
         // WHEN
         movingClock.current = Instant.parse("2026-10-18T09:15:00Z")
-        voiceNoteRepository.updateStatus(newId, ProcessingStatus.PENDING)
+        voiceNoteRepository.updateStatus(testRecordingId, ProcessingStatus.PENDING)
 
         val cardsAfterStop = voiceNoteRepository.observeCards().first()
-        val updatedNote = voiceNoteRepository.observeVoiceCard(newId).first()
+        val updatedNote = voiceNoteRepository.observeVoiceCard(testRecordingId).first()
 
         // THEN
         assertTrue(cardsWhileRecording.isEmpty())
 
         assertEquals(1, cardsAfterStop.size)
-        assertEquals(newId, cardsAfterStop[0].recordingId)
+        assertEquals(testRecordingId, cardsAfterStop[0].recordingId)
         assertEquals(ProcessingStatus.PENDING, cardsAfterStop[0].processingStatus)
 
         assertEquals(ProcessingStatus.PENDING, updatedNote?.processingStatus)

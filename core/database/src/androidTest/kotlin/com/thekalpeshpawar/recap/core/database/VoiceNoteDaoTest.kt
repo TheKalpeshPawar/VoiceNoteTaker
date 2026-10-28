@@ -95,6 +95,29 @@ class VoiceNoteDaoTest {
     }
 
     @Test
+    fun voiceNoteDaoDoesNotFinishANoteThatIsNotRecording() = runTest {
+
+        // GIVEN
+        val note = olderReadyNote
+        dao.insertVoiceNote(note)
+
+        // WHEN
+        dao.finishVoiceNote(
+            recordingId = note.recordingId,
+            durationMs = 5.seconds.inWholeMilliseconds,
+            waveform = ByteArray(64),
+            updatedAt = note.updatedAt + 60.minutes.inWholeMilliseconds
+        )
+        val unchanged = dao.getVoiceNote(note.recordingId)
+
+        // THEN
+        assertEquals(ProcessingStatus.READY, unchanged?.processingStatus)
+        assertEquals(note.durationMs, unchanged?.durationMs)
+        assertEquals(note.updatedAt, unchanged?.updatedAt)
+        assertContentEquals(note.waveform, unchanged?.waveform)
+    }
+
+    @Test
     fun voiceNoteDaoRenamesCorrectly() = runTest {
         // GIVEN
         val note = olderReadyNote

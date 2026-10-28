@@ -14,6 +14,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -99,6 +100,40 @@ class OfflineVoiceNoteRepositoryImplTest {
         assertEquals(testDuration, fetchedNote.duration)
         assertEquals(testRecordingPath, fetchedNote.audioPath)
         assertEquals(testWaveform.map { it.toInt() }, fetchedNote.waveform)
+    }
+
+    @Test
+    fun `OfflineVoiceNoteRepository does not finish a voice note that is no longer recording`() = runTest {
+
+        // GIVEN
+        val dao = FakeVoiceNoteDao()
+
+        val voiceNoteRepository = OfflineVoiceNoteRepositoryImpl(
+            clock = clock,
+            voiceNoteDao = dao
+        )
+
+        voiceNoteRepository.createVoiceNote(
+            recordingId = testRecordingId,
+            processingModel = testModel,
+            audioPath = testRecordingPath
+        )
+        voiceNoteRepository.updateStatus(testRecordingId, ProcessingStatus.PENDING)
+
+        // WHEN
+        voiceNoteRepository.finishVoiceNote(
+            recordingId = testRecordingId,
+            duration = testDuration,
+            waveform = testWaveform.map { it.toInt() }
+        )
+
+        val fetchedNote = voiceNoteRepository.observeVoiceCard(testRecordingId).first()
+
+        // THEN
+        assertNotNull(fetchedNote)
+        assertEquals(ProcessingStatus.PENDING, fetchedNote.processingStatus)
+        assertEquals(Duration.ZERO, fetchedNote.duration)
+        assertTrue(fetchedNote.waveform.isEmpty())
     }
 
     @Test

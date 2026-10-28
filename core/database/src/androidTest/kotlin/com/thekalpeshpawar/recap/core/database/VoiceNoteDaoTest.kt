@@ -2,12 +2,14 @@ package com.thekalpeshpawar.recap.core.database
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.thekalpeshpawar.recap.core.database.dao.VoiceNoteDao
 import com.thekalpeshpawar.recap.core.model.ProcessingStatus
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -18,6 +20,7 @@ import kotlin.time.Duration.Companion.seconds
 class VoiceNoteDaoTest {
 
     lateinit var mockDB: RecapDatabase
+    lateinit var dao: VoiceNoteDao
 
     @Before
     fun setUp() {
@@ -25,6 +28,8 @@ class VoiceNoteDaoTest {
             ApplicationProvider.getApplicationContext(),
             RecapDatabase::class.java
         ).build()
+
+        dao = mockDB.voiceNoteDao()
     }
 
     @After
@@ -40,8 +45,6 @@ class VoiceNoteDaoTest {
             newerPendingNote,
             recordingInProgress,
         )
-
-        val dao = mockDB.voiceNoteDao()
 
         // WHEN
         dao.insertVoiceNote(notes[0])
@@ -60,14 +63,44 @@ class VoiceNoteDaoTest {
     }
 
     @Test
+    fun voiceNoteDaoFinishesAndUpdatesStatusOfRecording() = runTest {
+
+        // GIVEN
+        val note = recordingInProgress
+        val updateTime = note.createdAt + 60.minutes.inWholeMilliseconds
+        val waveForm = testWaveform
+        val testDuration = 100.seconds
+
+        // WHEN
+        dao.insertVoiceNote(note)
+        val inserted = dao.getVoiceNote(note.recordingId)
+
+        // THEN
+        assertEquals(ProcessingStatus.RECORDING, inserted?.processingStatus)
+
+        //WHEN
+        dao.finishVoiceNote(
+            recordingId = note.recordingId,
+            waveform = waveForm,
+            updatedAt = updateTime,
+            durationMs = testDuration.inWholeMilliseconds
+        )
+        val finished = dao.getVoiceNote(note.recordingId)
+
+        // THEN
+        assertEquals(ProcessingStatus.PENDING, finished?.processingStatus)
+        assertEquals(testDuration.inWholeMilliseconds, finished?.durationMs)
+        assertEquals(updateTime, finished?.updatedAt)
+        assertContentEquals(testWaveform, finished?.waveform)
+    }
+
+    @Test
     fun voiceNoteDaoRenamesCorrectly() = runTest {
         // GIVEN
         val note = olderReadyNote
 
         val updateTime = note.createdAt + 60.minutes.inWholeMilliseconds
         val newName = "renamed_old_note";
-
-        val dao = mockDB.voiceNoteDao()
 
         // WHEN
         dao.insertVoiceNote(note)
@@ -88,8 +121,6 @@ class VoiceNoteDaoTest {
             newerPendingNote,
             recordingInProgress
         )
-
-        val dao = mockDB.voiceNoteDao()
 
         // WHEN
         dao.insertVoiceNote(notes[0])
@@ -133,8 +164,6 @@ class VoiceNoteDaoTest {
     fun deletingAVoiceNoteRemovesIt() = runTest {
         // GIVEN
         val note = olderReadyNote
-
-        val dao = mockDB.voiceNoteDao()
 
         // WHEN
         dao.insertVoiceNote(note)

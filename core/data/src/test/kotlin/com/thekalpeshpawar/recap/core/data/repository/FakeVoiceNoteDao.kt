@@ -21,6 +21,28 @@ class FakeVoiceNoteDao: VoiceNoteDao {
         }
     }
 
+    override suspend fun finishVoiceNote(
+        recordingId: String,
+        durationMs: Long,
+        waveform: ByteArray,
+        updatedAt: Long
+    ) {
+        rows.update {    notes->
+            val note = notes[recordingId]
+            when(note?.processingStatus) {
+                ProcessingStatus.RECORDING -> {
+                    notes + (recordingId to note.copyWith(
+                        durationMs = durationMs,
+                        waveform = waveform,
+                        processingStatus = ProcessingStatus.PENDING,
+                        updatedAt = updatedAt
+                    ))
+                }
+                else -> return@update notes
+            }
+        }
+    }
+
     override fun observeVoiceNoteCardRow(): Flow<List<VoiceNoteCardRow>> =
         rows.map {notes ->
             notes.values.filter { it.processingStatus!= ProcessingStatus.RECORDING }
@@ -73,6 +95,8 @@ class FakeVoiceNoteDao: VoiceNoteDao {
     private fun VoiceNoteEntity.copyWith(
         title: String = this.title,
         titleEditedByUser: Boolean = this.titleEditedByUser,
+        durationMs: Long = this.durationMs,
+        waveform: ByteArray? = this.waveform,
         processingStatus: ProcessingStatus = this.processingStatus,
         updatedAt: Long = this.updatedAt,
     ) = VoiceNoteEntity(

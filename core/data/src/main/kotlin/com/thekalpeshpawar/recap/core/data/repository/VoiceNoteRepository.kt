@@ -4,6 +4,7 @@ import com.thekalpeshpawar.recap.core.model.ProcessingStatus
 import com.thekalpeshpawar.recap.core.model.VoiceNote
 import com.thekalpeshpawar.recap.core.model.VoiceNoteCard
 import kotlinx.coroutines.flow.Flow
+import kotlin.time.Duration
 
 
 interface VoiceNoteRepository {
@@ -12,6 +13,12 @@ interface VoiceNoteRepository {
         recordingId: String,
         processingModel: String?,
         audioPath: String
+    )
+
+    suspend fun finishVoiceNote(
+        recordingId: String,
+        duration: Duration,
+        waveform: List<Int>,
     )
 
     fun observeCards(): Flow<List<VoiceNoteCard>>

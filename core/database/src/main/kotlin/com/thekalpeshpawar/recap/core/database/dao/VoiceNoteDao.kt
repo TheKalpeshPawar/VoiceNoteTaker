@@ -15,6 +15,19 @@ interface VoiceNoteDao {
     suspend fun insertVoiceNote(voiceNote: VoiceNoteEntity)
 
     @Query(
+        "UPDATE voice_notes " +
+                "SET processingStatus = 'PENDING', updatedAt = :updatedAt, durationMs = :durationMs, " +
+                "waveform = :waveform " +
+                "WHERE recordingId = :recordingId  AND processingStatus = 'RECORDING' "
+    )
+    suspend fun finishVoiceNote(
+        recordingId: String,
+        durationMs: Long,
+        waveform: ByteArray,
+        updatedAt: Long
+    )
+
+    @Query(
         "SELECT recordingId, title, createdAt, durationMs," +
                 "waveform, audioPath, processingStatus, waitingReason " +
                 "FROM voice_notes " +

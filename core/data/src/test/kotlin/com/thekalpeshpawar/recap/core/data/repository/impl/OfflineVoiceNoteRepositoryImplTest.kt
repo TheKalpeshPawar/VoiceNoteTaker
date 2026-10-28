@@ -3,6 +3,7 @@ package com.thekalpeshpawar.recap.core.data.repository.impl
 import com.thekalpeshpawar.recap.core.data.repository.FakeVoiceNoteDao
 import com.thekalpeshpawar.recap.core.data.repository.newerPendingNote
 import com.thekalpeshpawar.recap.core.data.repository.olderReadyNote
+import com.thekalpeshpawar.recap.core.data.repository.testWaveform
 import com.thekalpeshpawar.recap.core.model.ProcessingStatus
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -13,14 +14,17 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 
 class OfflineVoiceNoteRepositoryImplTest {
 
     val testRecordingId = "test-id"
-    val model = "test-model"
-    val recordingPath = "/recordings/test-id.m4a"
+    val testModel = "test-model"
+    val testRecordingPath = "/recordings/test-id.m4a"
+
+    val testDuration = 95.seconds
 
     val clock = object : Clock {
         override fun now(): Instant = Instant.parse("2026-10-18T09:05:00Z")
@@ -40,8 +44,8 @@ class OfflineVoiceNoteRepositoryImplTest {
         // WHEN
         voiceNoteRepository.createVoiceNote(
             recordingId = testRecordingId,
-            processingModel = model,
-            audioPath = recordingPath
+            processingModel = testModel,
+            audioPath = testRecordingPath
         )
 
         val fetchedNote = voiceNoteRepository.observeVoiceCard(testRecordingId).first()
@@ -50,10 +54,51 @@ class OfflineVoiceNoteRepositoryImplTest {
         assertNotNull(fetchedNote)
 
         assertEquals(testRecordingId, fetchedNote.recordingId)
-        assertEquals(recordingPath, fetchedNote.audioPath)
+        assertEquals(testRecordingPath, fetchedNote.audioPath)
         assertEquals(ProcessingStatus.RECORDING, fetchedNote.processingStatus)
         assertEquals(clock.now().toEpochMilliseconds(), fetchedNote.createdAt.toEpochMilliseconds())
 
+    }
+    @Test
+    fun `OfflineVoiceNoteRepository saves a recording voice note`() = runTest {
+
+        // Given
+        val dao = FakeVoiceNoteDao()
+
+        val voiceNoteRepository = OfflineVoiceNoteRepositoryImpl(
+            clock = clock,
+            voiceNoteDao = dao
+        )
+
+        // WHEN
+        voiceNoteRepository.createVoiceNote(
+            recordingId = testRecordingId,
+            processingModel = testModel,
+            audioPath = testRecordingPath
+        )
+
+        val preSaveFetchedNote = voiceNoteRepository.observeVoiceCard(testRecordingId).first()
+
+        assertNotNull(preSaveFetchedNote)
+        assertEquals(ProcessingStatus.RECORDING, preSaveFetchedNote.processingStatus)
+        assertEquals(testRecordingPath, preSaveFetchedNote.audioPath)
+
+        voiceNoteRepository.finishVoiceNote(
+            recordingId = testRecordingId,
+            duration = testDuration,
+            waveform = testWaveform.map {
+                it.toInt()
+            }
+        )
+
+        val fetchedNote = voiceNoteRepository.observeVoiceCard(testRecordingId).first()
+
+        // THEN
+        assertNotNull(fetchedNote)
+        assertEquals(ProcessingStatus.PENDING, fetchedNote.processingStatus)
+        assertEquals(testDuration, fetchedNote.duration)
+        assertEquals(testRecordingPath, fetchedNote.audioPath)
+        assertEquals(testWaveform.map { it.toInt() }, fetchedNote.waveform)
     }
 
     @Test
@@ -72,8 +117,8 @@ class OfflineVoiceNoteRepositoryImplTest {
         // WHEN
         voiceNoteRepository.createVoiceNote(
             recordingId = testRecordingId,
-            processingModel = model,
-            audioPath = recordingPath
+            processingModel = testModel,
+            audioPath = testRecordingPath
         )
         val note = voiceNoteRepository.observeVoiceCard(testRecordingId).first()
 
@@ -106,8 +151,8 @@ class OfflineVoiceNoteRepositoryImplTest {
 
         voiceNoteRepository.createVoiceNote(
             recordingId = testRecordingId,
-            processingModel = model,
-            audioPath = recordingPath
+            processingModel = testModel,
+            audioPath = testRecordingPath
         )
         val cardsWhileRecording = voiceNoteRepository.observeCards().first()
 

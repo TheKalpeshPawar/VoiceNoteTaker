@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import kotlin.time.Clock
+import kotlin.time.Duration
 
 
 class OfflineVoiceNoteRepositoryImpl @Inject constructor(
@@ -55,6 +56,23 @@ class OfflineVoiceNoteRepositoryImpl @Inject constructor(
         )
 
         voiceNoteDao.insertVoiceNote(entity)
+    }
+
+    override suspend fun finishVoiceNote(
+        recordingId: String,
+        duration: Duration,
+        waveform: List<Int>,
+    ) {
+        val currEpocMilliSec = clock.now().toEpochMilliseconds()
+
+        voiceNoteDao.finishVoiceNote(
+            recordingId = recordingId,
+            durationMs = duration.inWholeMilliseconds,
+            waveform = waveform.map {
+                it.toByte()
+            }.toByteArray(),
+            updatedAt = currEpocMilliSec
+        )
     }
 
     override fun observeVoiceCard(id: String): Flow<VoiceNote?> = voiceNoteDao.observeVoiceNote(id)

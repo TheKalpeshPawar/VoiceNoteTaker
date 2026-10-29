@@ -35,5 +35,7 @@ include(":core:data")
 include(":core:database")
 include(":core:datastore")
 include(":core:testing")
+include(":core:recording")
+
 include(":feature:voicenotes:api")
 include(":feature:voicenotes:impl")

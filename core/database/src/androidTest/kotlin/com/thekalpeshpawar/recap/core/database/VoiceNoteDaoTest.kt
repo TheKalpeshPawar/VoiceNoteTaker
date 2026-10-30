@@ -229,6 +229,34 @@ class VoiceNoteDaoTest {
     }
 
     @Test
+    fun failingAVoiceNoteSetsFailedWithItsReasonAndKeepsOtherNotes() = runTest {
+
+        // GIVEN
+        dao.insertVoiceNote(recordingInProgress)
+        dao.insertVoiceNote(olderReadyNote)
+        val updateTime = OCT_18_0815 + 1.minutes.inWholeMilliseconds
+
+        // WHEN
+        dao.failVoiceNote(
+            id = recordingInProgress.recordingId,
+            reason = FailureReasons.RECORDING_NOT_SAVED,
+            updatedAt = updateTime
+        )
+
+        // THEN
+        val failed = dao.getVoiceNote(recordingInProgress.recordingId)
+        assertEquals(ProcessingStatus.FAILED, failed?.processingStatus)
+        assertEquals(FailureReasons.RECORDING_NOT_SAVED, failed?.failureReason)
+        assertEquals(updateTime, failed?.updatedAt)
+        assertEquals(recordingInProgress.audioPath, failed?.audioPath)
+
+        val other = dao.getVoiceNote(olderReadyNote.recordingId)
+        assertEquals(ProcessingStatus.READY, other?.processingStatus)
+        assertNull(other?.failureReason)
+        assertEquals(olderReadyNote.updatedAt, other?.updatedAt)
+    }
+
+    @Test
     fun deletingAVoiceNoteRemovesIt() = runTest {
         // GIVEN
         val note = olderReadyNote

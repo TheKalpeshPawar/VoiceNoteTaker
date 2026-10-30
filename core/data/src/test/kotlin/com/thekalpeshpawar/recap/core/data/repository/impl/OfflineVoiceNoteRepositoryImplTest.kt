@@ -298,6 +298,43 @@ class OfflineVoiceNoteRepositoryImplTest {
         assertNull(ready?.failureReason)
     }
 
+    @Test
+    fun `OfflineVoiceNoteRepositoryImpl fails only the given voice note with its reason`() = runTest {
+
+        // GIVEN
+        val dao = FakeVoiceNoteDao()
+
+        val voiceNoteRepository = OfflineVoiceNoteRepositoryImpl(
+            clock = clock,
+            voiceNoteDao = dao
+        )
+
+        dao.insertVoiceNote(recordingInProgress)
+        dao.insertVoiceNote(olderReadyNote)
+
+        // WHEN
+        voiceNoteRepository.failVoiceNote(
+            recordingId = recordingInProgress.recordingId,
+            reason = FailureReasons.RECORDING_NOT_SAVED
+        )
+        voiceNoteRepository.failVoiceNote(
+            recordingId = "id-that-does-not-exist",
+            reason = FailureReasons.RECORDING_NOT_SAVED
+        )
+
+        // THEN
+        val failed = voiceNoteRepository.observeVoiceCard(recordingInProgress.recordingId).first()
+        assertNotNull(failed)
+        assertEquals(ProcessingStatus.FAILED, failed.processingStatus)
+        assertEquals(FailureReasons.RECORDING_NOT_SAVED, failed.failureReason)
+        assertEquals(clock.now(), failed.updatedAt)
+        assertEquals("recordings/${recordingInProgress.recordingId}.m4a", failed.audioPath)
+
+        val other = voiceNoteRepository.observeVoiceCard(olderReadyNote.recordingId).first()
+        assertEquals(ProcessingStatus.READY, other?.processingStatus)
+        assertNull(other?.failureReason)
+    }
+
     private class MovingClock(var current: Instant) : Clock {
         override fun now(): Instant = current
     }

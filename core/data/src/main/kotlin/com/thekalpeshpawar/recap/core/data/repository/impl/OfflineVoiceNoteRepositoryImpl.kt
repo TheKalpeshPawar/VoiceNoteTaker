@@ -116,6 +116,14 @@ class OfflineVoiceNoteRepositoryImpl @Inject constructor(
         )
     }
 
+    override suspend fun failVoiceNote(recordingId: String, reason: String) {
+        voiceNoteDao.failVoiceNote(
+            id = recordingId,
+            reason = reason,
+            updatedAt = clock.now().toEpochMilliseconds()
+        )
+    }
+
     override suspend fun delete(id: String) {
         voiceNoteDao.deleteVoiceNote(id)
     }

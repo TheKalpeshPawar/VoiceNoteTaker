@@ -33,6 +33,8 @@ interface VoiceNoteRepository {
 
     suspend fun updateStatus(id: String, status: ProcessingStatus)
 
+    suspend fun failVoiceNote(recordingId: String, reason: String)
+
     suspend fun delete(id: String)
 
 }

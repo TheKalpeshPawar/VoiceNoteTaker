@@ -18,10 +18,10 @@ fun List<Int>.toWaveformLevels(count: Int = 64): List<Int> {
     return List(count) { index ->
         val start = index * size / count
         val end = maxOf(start + 1, (index + 1) * size / count)
-        subList(start, end).max().toLevel()
+        subList(start, end).max().amplitudeToLevel()
     }
 }
 
 /** Scales an amplitude from 0 to [MAX_AMPLITUDE] to a level from 0 to [MAX_LEVEL]. */
-private fun Int.toLevel(): Int =
+internal fun Int.amplitudeToLevel(): Int =
     (toLong() * MAX_LEVEL / MAX_AMPLITUDE).coerceIn(0, MAX_LEVEL.toLong()).toInt()

@@ -61,6 +61,13 @@ interface VoiceNoteDao {
     @Query("UPDATE voice_notes SET processingStatus = :status, updatedAt = :updatedAt WHERE recordingId = :id")
     suspend fun updateVoiceNoteStatus(id: String, status: ProcessingStatus, updatedAt: Long)
 
+    @Query(
+        "UPDATE voice_notes " +
+                "SET processingStatus = 'FAILED', failureReason = :reason, updatedAt = :updatedAt " +
+                "WHERE recordingId = :id"
+    )
+    suspend fun failVoiceNote(id: String, reason: String, updatedAt: Long)
+
     @Query("DELETE FROM voice_notes WHERE recordingId = :id")
     suspend fun deleteVoiceNote(id: String)
 

@@ -11,4 +11,5 @@ enum class ProcessingStatus {
 
 object FailureReasons {
     const val RECORDING_INTERRUPTED = "RECORDING_INTERRUPTED"
+    const val RECORDING_NOT_SAVED = "RECORDING_NOT_SAVED"
 }

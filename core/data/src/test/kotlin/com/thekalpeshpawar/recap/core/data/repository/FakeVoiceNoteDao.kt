@@ -98,6 +98,17 @@ class FakeVoiceNoteDao: VoiceNoteDao {
         }
     }
 
+    override suspend fun failVoiceNote(id: String, reason: String, updatedAt: Long) {
+        rows.update { notes ->
+            val note = notes[id] ?: return@update notes
+            notes + (id to note.copyWith(
+                processingStatus = ProcessingStatus.FAILED,
+                failureReason = reason,
+                updatedAt = updatedAt
+            ))
+        }
+    }
+
     override suspend fun deleteVoiceNote(id: String) {
         rows.update { it - id }
     }

@@ -15,6 +15,32 @@ interface VoiceNoteDao {
     suspend fun insertVoiceNote(voiceNote: VoiceNoteEntity)
 
     @Query(
+        "UPDATE voice_notes " +
+                "SET processingStatus = 'PENDING', updatedAt = :updatedAt, durationMs = :durationMs, " +
+                "waveform = :waveform " +
+                "WHERE recordingId = :recordingId  AND processingStatus = 'RECORDING' "
+    )
+    suspend fun finishVoiceNote(
+        recordingId: String,
+        durationMs: Long,
+        waveform: ByteArray,
+        updatedAt: Long
+    )
+
+    @Query(
+        "SELECT audioPath FROM voice_notes " +
+                "WHERE processingStatus = 'RECORDING' AND createdAt < :startedBefore AND audioPath IS NOT NULL"
+    )
+    suspend fun getInterruptedAudioPaths(startedBefore: Long): List<String>
+
+    @Query(
+        "UPDATE voice_notes " +
+                "SET processingStatus = 'FAILED', failureReason = :reason, updatedAt = :updatedAt " +
+                "WHERE processingStatus = 'RECORDING' AND createdAt < :startedBefore"
+    )
+    suspend fun failInterruptedVoiceNotes(startedBefore: Long, reason: String, updatedAt: Long)
+
+    @Query(
         "SELECT recordingId, title, createdAt, durationMs," +
                 "waveform, audioPath, processingStatus, waitingReason " +
                 "FROM voice_notes " +
@@ -34,6 +60,13 @@ interface VoiceNoteDao {
 
     @Query("UPDATE voice_notes SET processingStatus = :status, updatedAt = :updatedAt WHERE recordingId = :id")
     suspend fun updateVoiceNoteStatus(id: String, status: ProcessingStatus, updatedAt: Long)
+
+    @Query(
+        "UPDATE voice_notes " +
+                "SET processingStatus = 'FAILED', failureReason = :reason, updatedAt = :updatedAt " +
+                "WHERE recordingId = :id"
+    )
+    suspend fun failVoiceNote(id: String, reason: String, updatedAt: Long)
 
     @Query("DELETE FROM voice_notes WHERE recordingId = :id")
     suspend fun deleteVoiceNote(id: String)

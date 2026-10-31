@@ -21,6 +21,49 @@ class FakeVoiceNoteDao: VoiceNoteDao {
         }
     }
 
+    override suspend fun finishVoiceNote(
+        recordingId: String,
+        durationMs: Long,
+        waveform: ByteArray,
+        updatedAt: Long
+    ) {
+        rows.update {    notes->
+            val note = notes[recordingId]
+            when(note?.processingStatus) {
+                ProcessingStatus.RECORDING -> {
+                    notes + (recordingId to note.copyWith(
+                        durationMs = durationMs,
+                        waveform = waveform,
+                        processingStatus = ProcessingStatus.PENDING,
+                        updatedAt = updatedAt
+                    ))
+                }
+                else -> return@update notes
+            }
+        }
+    }
+
+    override suspend fun getInterruptedAudioPaths(startedBefore: Long): List<String> =
+        rows.value.values
+            .filter { it.processingStatus == ProcessingStatus.RECORDING && it.createdAt < startedBefore }
+            .mapNotNull { it.audioPath }
+
+    override suspend fun failInterruptedVoiceNotes(startedBefore: Long, reason: String, updatedAt: Long) {
+        rows.update { notes ->
+            notes.mapValues { (_, note) ->
+                if (note.processingStatus == ProcessingStatus.RECORDING && note.createdAt < startedBefore) {
+                    note.copyWith(
+                        processingStatus = ProcessingStatus.FAILED,
+                        failureReason = reason,
+                        updatedAt = updatedAt
+                    )
+                } else {
+                    note
+                }
+            }
+        }
+    }
+
     override fun observeVoiceNoteCardRow(): Flow<List<VoiceNoteCardRow>> =
         rows.map {notes ->
             notes.values.filter { it.processingStatus!= ProcessingStatus.RECORDING }
@@ -55,6 +98,17 @@ class FakeVoiceNoteDao: VoiceNoteDao {
         }
     }
 
+    override suspend fun failVoiceNote(id: String, reason: String, updatedAt: Long) {
+        rows.update { notes ->
+            val note = notes[id] ?: return@update notes
+            notes + (id to note.copyWith(
+                processingStatus = ProcessingStatus.FAILED,
+                failureReason = reason,
+                updatedAt = updatedAt
+            ))
+        }
+    }
+
     override suspend fun deleteVoiceNote(id: String) {
         rows.update { it - id }
     }
@@ -73,7 +127,10 @@ class FakeVoiceNoteDao: VoiceNoteDao {
     private fun VoiceNoteEntity.copyWith(
         title: String = this.title,
         titleEditedByUser: Boolean = this.titleEditedByUser,
+        durationMs: Long = this.durationMs,
+        waveform: ByteArray? = this.waveform,
         processingStatus: ProcessingStatus = this.processingStatus,
+        failureReason: String? = this.failureReason,
         updatedAt: Long = this.updatedAt,
     ) = VoiceNoteEntity(
         recordingId = recordingId,

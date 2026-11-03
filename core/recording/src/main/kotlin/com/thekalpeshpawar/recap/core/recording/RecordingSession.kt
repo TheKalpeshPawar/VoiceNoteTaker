@@ -70,7 +70,7 @@ class RecordingSession @Inject constructor(
 
                 try {
                     audioRecorder.start(file)
-                } catch (ioException: IOException) {
+                } catch (_: IOException) {
                     audioRecorder.release()
                     voiceNoteRepository.delete(id)
                     file.delete()
@@ -79,7 +79,7 @@ class RecordingSession @Inject constructor(
                     _outcomes.emit(RecordingOutcome.FAILED_TO_START)
 
                     return@withLock
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     audioRecorder.release()
                     voiceNoteRepository.delete(id)
                     file.delete()
@@ -181,7 +181,7 @@ class RecordingSession @Inject constructor(
 
         try {
             audioRecorder.stop()
-        } catch (e: RuntimeException) {
+        } catch (_: RuntimeException) {
             voiceNoteRepository.delete(currentId)
             recordingFiles.fileFor(currentId).delete()
 
@@ -201,7 +201,7 @@ class RecordingSession @Inject constructor(
             )
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             try {
                 voiceNoteRepository.failVoiceNote(currentId, FailureReasons.RECORDING_NOT_SAVED)
             } catch (e: CancellationException) {

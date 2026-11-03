@@ -5,10 +5,19 @@ import android.content.Context
 import android.content.Intent
 import android.os.IBinder
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class RecordingService: Service() {
-    override fun onBind(intent: Intent?): IBinder? = null
+
+    @Inject lateinit var session: RecordingSession
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     companion object {
         const val ACTION_START = "com.thekalpeshpawar.recap.recording.START"
@@ -19,5 +28,36 @@ class RecordingService: Service() {
         fun intent(context: Context, action: String) =
             Intent(context, RecordingService::class.java)
                 .setAction(action)
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_START -> {
+                val model = intent.getStringExtra(EXTRA_PROCESSING_MODEL)
+                scope.launch {
+                    session.start(model)
+                }
+            }
+            ACTION_PAUSE_RESUME -> {
+                scope.launch {
+                    session.pauseResume()
+                }
+            }
+            ACTION_STOP -> {
+                scope.launch {
+                    session.stop()
+                }
+            }
+            else -> {}
+        }
+
+        return START_NOT_STICKY
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
     }
 }

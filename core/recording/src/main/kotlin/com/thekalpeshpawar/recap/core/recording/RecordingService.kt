@@ -16,6 +16,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.time.Duration
@@ -47,19 +49,77 @@ class RecordingService: Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    override fun onCreate() {
+        super.onCreate()
+        scope.launch {
+            session.state.filter {
+                it is RecorderState.Recording || it is RecorderState.Paused
+            }.distinctUntilChangedBy { it is RecorderState.Paused }
+                .collect { state ->
+                    when (state) {
+                        is RecorderState.Recording -> {
+                            notifications.postOngoingRecordingNotification(
+                                ongoingNotification(
+                                    paused = false,
+                                    elapsed = state.elapsed
+                                )
+                            )
+                        }
+                        is RecorderState.Paused -> {
+                            notifications.postOngoingRecordingNotification(
+                                ongoingNotification(
+                                    paused = true,
+                                    elapsed = state.elapsed
+                                )
+                            )
+                        }
+                        else -> {}
+                    }
+                }
+        }
+
+        scope.launch {
+            session.outcomes.collect { recordingOutcome ->
+                if (recordingOutcome == RecordingOutcome.SAVED_AT_LIMIT) {
+                    notifications.postSavedAtLimitNotification(openAppPendingIntent())
+                }
+
+                ServiceCompat.stopForeground(this@RecordingService, ServiceCompat.STOP_FOREGROUND_REMOVE)
+                stopSelf()
+            }
+        }
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_START -> {
                 val model = intent.getStringExtra(EXTRA_PROCESSING_MODEL)
 
                 try {
+                    val notification = when (val state = session.state.value) {
+                        is RecorderState.Paused -> {
+                            ongoingNotification(
+                                paused = true,
+                                elapsed = state.elapsed
+                            )
+                        }
+                        is RecorderState.Recording -> {
+                            ongoingNotification(
+                                paused = false,
+                                elapsed = state.elapsed
+                            )
+                        }
+                        else -> {
+                            ongoingNotification(
+                                paused = false,
+                                elapsed = Duration.ZERO
+                            )
+                        }
+                    }
                     ServiceCompat.startForeground(
                         this,
                         RecordingNotifications.ONGOING_NOTIFICATION_ID,
-                        ongoingNotification(
-                            paused = false,
-                            elapsed = Duration.ZERO
-                        ),
+                        notification,
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                             ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
                         } else {
@@ -81,13 +141,27 @@ class RecordingService: Service() {
                 }
             }
             ACTION_PAUSE_RESUME -> {
-                scope.launch {
-                    session.pauseResume()
+                if (
+                    session.state.value is RecorderState.Idle ||
+                    session.state.value is RecorderState.Failed
+                ) {
+                    stopSelf()
+                } else {
+                    scope.launch {
+                        session.pauseResume()
+                    }
                 }
             }
             ACTION_STOP -> {
-                scope.launch {
-                    session.stop()
+                if (
+                    session.state.value is RecorderState.Idle ||
+                    session.state.value is RecorderState.Failed
+                ) {
+                    stopSelf()
+                } else {
+                    scope.launch {
+                        session.stop()
+                    }
                 }
             }
             else -> {}
@@ -102,15 +176,15 @@ class RecordingService: Service() {
     }
 
     private fun ongoingNotification(paused: Boolean, elapsed: Duration): Notification =
-        notifications.ongoingRecordingNotification(
+        notifications.createOngoingRecordingNotification(
             paused = paused,
             elapsed = elapsed,
-            contentIntent = openApp(),
+            contentIntent = openAppPendingIntent(),
             pauseResumeIntent = pauseResumePendingIntent(),
             stopIntent = stopPendingIntent()
         )
 
-    private fun openApp(): PendingIntent {
+    private fun openAppPendingIntent(): PendingIntent {
         val launchApp = requireNotNull(packageManager.getLaunchIntentForPackage(packageName)) {
             "No launch activity for $packageName"
         }

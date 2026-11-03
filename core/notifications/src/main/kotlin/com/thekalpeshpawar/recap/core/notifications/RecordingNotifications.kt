@@ -23,7 +23,24 @@ class RecordingNotifications @Inject constructor(
         const val SAVED_AT_LIMIT_NOTIFICATION_ID = 2
     }
 
-    fun ongoingRecordingNotification(
+    fun postOngoingRecordingNotification(notification: Notification) {
+        val notificationManager = NotificationManagerCompat.from(context)
+
+        if (!notificationManager.areNotificationsEnabled()) return
+
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) return
+
+        notificationManager.notify(
+            ONGOING_NOTIFICATION_ID,
+            notification
+        )
+    }
+
+    fun createOngoingRecordingNotification(
         paused: Boolean,
         elapsed: Duration,
         contentIntent: PendingIntent,

@@ -5,6 +5,10 @@ plugins {
 
 android {
     namespace = "com.thekalpeshpawar.recap.core.recording"
+
+    buildFeatures {
+        buildConfig = true
+    }
 }
 
 dependencies {
@@ -12,6 +16,7 @@ dependencies {
     implementation(projects.core.notifications)
     implementation(projects.core.data)
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.androidx.core.ktx)
 
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.kotlin.test)

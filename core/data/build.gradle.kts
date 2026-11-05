@@ -11,9 +11,9 @@ android {
 dependencies {
     implementation(projects.core.database)
     implementation(projects.core.common)
+    implementation(projects.core.datastore)
 
     api(projects.core.model)
-
 
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.kotlin.test)

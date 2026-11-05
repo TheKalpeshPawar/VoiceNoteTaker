@@ -1,6 +1,8 @@
 package com.thekalpeshpawar.recap.core.data.di
 
+import com.thekalpeshpawar.recap.core.data.repository.SettingsRepository
 import com.thekalpeshpawar.recap.core.data.repository.VoiceNoteRepository
+import com.thekalpeshpawar.recap.core.data.repository.impl.DataStoreSettingsRepository
 import com.thekalpeshpawar.recap.core.data.repository.impl.OfflineVoiceNoteRepositoryImpl
 import com.thekalpeshpawar.recap.core.data.util.ConnectivityManagerNetworkMonitor
 import com.thekalpeshpawar.recap.core.data.util.NetworkMonitor
@@ -24,5 +26,10 @@ abstract class DataModule {
     abstract fun bindNetworkMonitor(
         impl: ConnectivityManagerNetworkMonitor
     ): NetworkMonitor
+
+    @Binds
+    abstract fun bindSettingsRepository(
+        impl: DataStoreSettingsRepository
+    ): SettingsRepository
 
 }

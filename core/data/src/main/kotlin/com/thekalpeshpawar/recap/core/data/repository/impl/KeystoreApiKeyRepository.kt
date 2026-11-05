@@ -1,6 +1,7 @@
 package com.thekalpeshpawar.recap.core.data.repository.impl
 
 import androidx.datastore.core.DataStore
+import com.google.protobuf.ByteString
 import com.google.protobuf.kotlin.toByteString
 import com.thekalpeshpawar.recap.core.common.dispatchers.Dispatcher
 import com.thekalpeshpawar.recap.core.common.dispatchers.RecapDispatchers
@@ -11,9 +12,8 @@ import com.thekalpeshpawar.recap.core.datastore.RecapPreferences
 import com.thekalpeshpawar.recap.core.datastore.copy
 import com.thekalpeshpawar.recap.core.model.ApiKeyState
 import com.thekalpeshpawar.recap.core.model.KeyCheck
-import com.thekalpeshpawar.recap.core.network.dataSource.GeminiNetworkDataSource
-import com.google.protobuf.ByteString
 import com.thekalpeshpawar.recap.core.network.NetworkError
+import com.thekalpeshpawar.recap.core.network.dataSource.GeminiNetworkDataSource
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -28,14 +28,13 @@ import java.security.ProviderException
 import javax.inject.Inject
 import javax.inject.Singleton
 
-
 @Singleton
 class KeystoreApiKeyRepository @Inject constructor(
     private val preferencesDataStore: DataStore<RecapPreferences>,
     private val apiKeyCipher: ApiKeyCipher,
     private val geminiNetworkDataSource: GeminiNetworkDataSource,
     @param:Dispatcher(RecapDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
-): ApiKeyRepository {
+) : ApiKeyRepository {
 
     private val mutex = Mutex()
     private var loaded: Boolean = false
@@ -48,7 +47,7 @@ class KeystoreApiKeyRepository @Inject constructor(
 
     override suspend fun currentKey(): String? {
         return mutex.withLock {
-            if(!loaded) {
+            if (!loaded) {
                 cachedKey = readStoreKey()
                 loaded = true
             }
@@ -90,7 +89,7 @@ class KeystoreApiKeyRepository @Inject constructor(
             geminiNetworkDataSource.checkKey(key)
             return KeyCheck.VALID
         } catch (e: NetworkError.NotRetryable) {
-            when(e.httpCode) {
+            when (e.httpCode) {
                 400, 401, 403 -> return KeyCheck.REJECTED
                 else -> throw e
             }
@@ -100,7 +99,6 @@ class KeystoreApiKeyRepository @Inject constructor(
             return KeyCheck.VALID
         }
     }
-
 
     private suspend fun readStoreKey(): String? {
         return withContext(ioDispatcher) {
@@ -127,5 +125,4 @@ class KeystoreApiKeyRepository @Inject constructor(
             null
         }
     }
-
 }

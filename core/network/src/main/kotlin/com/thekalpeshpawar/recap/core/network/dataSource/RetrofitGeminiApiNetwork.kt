@@ -17,7 +17,6 @@ import java.io.File
 import java.io.IOException
 import javax.inject.Inject
 
-
 class RetrofitGeminiApiNetwork @Inject constructor(
     private val geminiApi: GeminiApi,
     private val geminiFileApi: GeminiFileApi

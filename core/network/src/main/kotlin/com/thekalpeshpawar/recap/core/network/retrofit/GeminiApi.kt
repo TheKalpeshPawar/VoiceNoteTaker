@@ -21,5 +21,4 @@ interface GeminiApi {
     suspend fun createInteraction(
         @Body request: InteractionRequest
     ): InteractionResponse
-
 }

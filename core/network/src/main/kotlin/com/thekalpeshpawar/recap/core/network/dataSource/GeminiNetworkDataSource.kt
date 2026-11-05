@@ -6,7 +6,6 @@ import com.thekalpeshpawar.recap.core.network.model.interaction.InteractionReque
 import com.thekalpeshpawar.recap.core.network.model.interaction.InteractionResponse
 import java.io.File
 
-
 interface GeminiNetworkDataSource {
 
     suspend fun checkKey(key: String)

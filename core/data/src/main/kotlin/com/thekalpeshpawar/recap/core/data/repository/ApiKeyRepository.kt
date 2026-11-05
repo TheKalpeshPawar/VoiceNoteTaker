@@ -4,7 +4,6 @@ import com.thekalpeshpawar.recap.core.model.ApiKeyState
 import com.thekalpeshpawar.recap.core.model.KeyCheck
 import kotlinx.coroutines.flow.Flow
 
-
 interface ApiKeyRepository {
 
     val keyState: Flow<ApiKeyState>
@@ -16,5 +15,4 @@ interface ApiKeyRepository {
     suspend fun removeKey()
 
     suspend fun checkKey(key: String): KeyCheck
-
 }

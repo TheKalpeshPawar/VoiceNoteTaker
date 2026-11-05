@@ -3,7 +3,6 @@ plugins {
     alias(libs.plugins.recap.hilt)
 }
 
-
 android {
     namespace = "com.thekalpeshpawar.recap.core.data"
 }
@@ -23,4 +22,3 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.kotlin.test)
 }
-

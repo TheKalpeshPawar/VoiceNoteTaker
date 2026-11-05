@@ -30,6 +30,6 @@ protobuf {
 dependencies {
     implementation(projects.core.common)
 
-    implementation(libs.androidx.dataStore)
-    implementation(libs.protobuf.kotlin.lite)
+    api(libs.protobuf.kotlin.lite)
+    api(libs.androidx.dataStore)
 }

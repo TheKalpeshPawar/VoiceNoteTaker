@@ -1,5 +1,6 @@
 package com.thekalpeshpawar.recap.core.network.dataSource
 
+import com.thekalpeshpawar.recap.core.network.ApiKeyInterceptor
 import com.thekalpeshpawar.recap.core.network.GeminiTestData
 import com.thekalpeshpawar.recap.core.network.NetworkConfig
 import com.thekalpeshpawar.recap.core.network.NetworkError
@@ -44,7 +45,7 @@ class RetrofitGeminiApiNetworkTest {
         json = NetworkModule.provideJson()
         val retrofit = NetworkModule.provideRetrofit(
             networkConfig = config,
-            okHttpClient = NetworkModule.provideOkHttpClient(config),
+            okHttpClient = NetworkModule.provideOkHttpClient(config, ApiKeyInterceptor { null }),
             json = json,
         )
         dataSource = RetrofitGeminiApiNetwork(

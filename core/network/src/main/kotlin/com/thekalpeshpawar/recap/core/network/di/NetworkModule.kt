@@ -1,5 +1,6 @@
 package com.thekalpeshpawar.recap.core.network.di
 
+import com.thekalpeshpawar.recap.core.network.ApiKeyInterceptor
 import com.thekalpeshpawar.recap.core.network.BuildConfig
 import com.thekalpeshpawar.recap.core.network.NetworkConfig
 import com.thekalpeshpawar.recap.core.network.retrofit.GeminiApi
@@ -38,11 +39,13 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(
-        networkConfig: NetworkConfig
-    ) : OkHttpClient = OkHttpClient.Builder()
+        networkConfig: NetworkConfig,
+        apiKeyInterceptor: ApiKeyInterceptor
+    ): OkHttpClient = OkHttpClient.Builder()
+        .addInterceptor(apiKeyInterceptor)
         .addInterceptor(
             HttpLoggingInterceptor().apply {
-                level = if(networkConfig.loggingEnabled) {
+                level = if (networkConfig.loggingEnabled) {
                     HttpLoggingInterceptor.Level.BODY
                 } else {
                     HttpLoggingInterceptor.Level.NONE
@@ -81,6 +84,4 @@ object NetworkModule {
     @Singleton
     fun provideGeminiFilesApi(retrofit: Retrofit): GeminiFileApi =
         retrofit.create(GeminiFileApi::class.java)
-
-
 }

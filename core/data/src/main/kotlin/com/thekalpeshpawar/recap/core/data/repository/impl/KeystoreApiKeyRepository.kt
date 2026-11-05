@@ -12,6 +12,7 @@ import com.thekalpeshpawar.recap.core.datastore.RecapPreferences
 import com.thekalpeshpawar.recap.core.datastore.copy
 import com.thekalpeshpawar.recap.core.model.ApiKeyState
 import com.thekalpeshpawar.recap.core.model.KeyCheck
+import com.thekalpeshpawar.recap.core.network.ApiKeyProvider
 import com.thekalpeshpawar.recap.core.network.NetworkError
 import com.thekalpeshpawar.recap.core.network.dataSource.GeminiNetworkDataSource
 import kotlinx.coroutines.CoroutineDispatcher
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -34,16 +36,21 @@ class KeystoreApiKeyRepository @Inject constructor(
     private val apiKeyCipher: ApiKeyCipher,
     private val geminiNetworkDataSource: GeminiNetworkDataSource,
     @param:Dispatcher(RecapDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
-) : ApiKeyRepository {
+) : ApiKeyRepository, ApiKeyProvider {
 
     private val mutex = Mutex()
-    private var loaded: Boolean = false
-    private var cachedKey: String? = null
+    @Volatile private var loaded: Boolean = false
+    @Volatile private var cachedKey: String? = null
 
     override val keyState: Flow<ApiKeyState> = preferencesDataStore.data.map { prefs ->
         decryptStored(prefs)?.let { key -> ApiKeyState.Present(key.takeLast(4)) } ?: ApiKeyState.Absent
     }.distinctUntilChanged()
         .flowOn(ioDispatcher)
+
+    override fun keyForRequest(): String? {
+        return if (loaded) cachedKey
+        else runBlocking { currentKey() }
+    }
 
     override suspend fun currentKey(): String? {
         return mutex.withLock {

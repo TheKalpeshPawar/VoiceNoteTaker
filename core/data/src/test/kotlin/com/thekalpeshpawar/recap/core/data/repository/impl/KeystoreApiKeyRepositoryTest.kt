@@ -11,8 +11,10 @@ import com.thekalpeshpawar.recap.core.model.ApiKeyState
 import com.thekalpeshpawar.recap.core.model.KeyCheck
 import com.thekalpeshpawar.recap.core.network.NetworkError
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
@@ -203,5 +205,20 @@ class KeystoreApiKeyRepositoryTest {
         val repository = createRepository()
 
         assertFailsWith<NetworkError.NotRetryable> { repository.checkKey(testKey) }
+    }
+
+    @Test
+    fun `keyForRequest loads the stored key once on the first request`() {
+        runBlocking { storeEncryptedKey(testKey) }
+        val repository = KeystoreApiKeyRepository(
+            preferencesDataStore = dataStore,
+            apiKeyCipher = apiKeyCipher,
+            geminiNetworkDataSource = networkDataSource,
+            ioDispatcher = UnconfinedTestDispatcher(),
+        )
+
+        assertEquals(testKey, repository.keyForRequest())
+        assertEquals(testKey, repository.keyForRequest())
+        verify(apiKeyCipher, times(1)).decrypt(any())
     }
 }

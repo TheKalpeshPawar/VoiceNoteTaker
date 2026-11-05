@@ -8,6 +8,7 @@ import com.thekalpeshpawar.recap.core.data.repository.impl.KeystoreApiKeyReposit
 import com.thekalpeshpawar.recap.core.data.repository.impl.OfflineVoiceNoteRepositoryImpl
 import com.thekalpeshpawar.recap.core.data.util.ConnectivityManagerNetworkMonitor
 import com.thekalpeshpawar.recap.core.data.util.NetworkMonitor
+import com.thekalpeshpawar.recap.core.network.ApiKeyProvider
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -31,6 +32,11 @@ abstract class DataModule {
     abstract fun bindSettingsRepository(
         impl: DataStoreSettingsRepository
     ): SettingsRepository
+
+    @Binds
+    abstract fun bindApiKeyProvider(
+        impl: KeystoreApiKeyRepository
+    ): ApiKeyProvider
 
     @Binds
     abstract fun bindApiKeyRepository(

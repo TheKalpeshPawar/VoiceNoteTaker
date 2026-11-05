@@ -11,4 +11,10 @@ android {
 
 dependencies {
     implementation(projects.feature.voicenotes.api)
+    implementation(projects.core.recording)
+    implementation(libs.androidx.activity.compose)
+
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.runner)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

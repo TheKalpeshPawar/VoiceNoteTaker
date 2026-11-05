@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_notifications_recording_channel_name">Voice Recording</string>
+
+    <string name="core_notifications_recording_title">Recording</string>
+    <string name="core_notifications_paused_title">Paused</string>
+    <string name="core_notifications_action_pause">Pause</string>
+    <string name="core_notifications_action_resume">Resume</string>
+    <string name="core_notifications_action_stop">Stop</string>
+    <string name="core_notifications_saved_at_limit">Recording saved at the 10-minute limit</string>
+</resources>

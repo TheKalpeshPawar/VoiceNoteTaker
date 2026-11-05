@@ -11,4 +11,5 @@ android {
 
 dependencies {
     implementation(projects.feature.voicenotes.api)
+    implementation(projects.core.recording)
 }

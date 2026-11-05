@@ -1,4 +1,15 @@
 syntax = "proto3";
 option java_package = "com.thekalpeshpawar.recap.core.datastore";
 option java_multiple_files = true;
-message RecapPreferences {}
+
+/* User settings stored in DataStore. */
+message RecapPreferences {
+  /* Transcription model id, for example "gemini-3.5-flash-lite"; empty means the default. */
+  string transcription_model = 1;
+  /* Summary model id, for example "gemini-3.8-flash"; empty means the default. */
+  string summary_model = 2;
+  /* AES-GCM ciphertext of the Gemini API key; empty when no key is stored. */
+  bytes api_key_ciphertext = 3;
+  /* GCM initialisation vector used to encrypt the API key; empty when no key is stored. */
+  bytes api_key_iv = 4;
+}

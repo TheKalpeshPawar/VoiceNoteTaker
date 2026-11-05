@@ -5,6 +5,7 @@ import com.thekalpeshpawar.recap.core.network.BuildConfig
 import com.thekalpeshpawar.recap.core.network.NetworkConfig
 import com.thekalpeshpawar.recap.core.network.retrofit.GeminiApi
 import com.thekalpeshpawar.recap.core.network.retrofit.GeminiFileApi
+import com.thekalpeshpawar.recap.core.network.utils.GeminiHeaders
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -50,7 +51,7 @@ object NetworkModule {
                 } else {
                     HttpLoggingInterceptor.Level.NONE
                 }
-                redactHeader("x-goog-api-key")
+                redactHeader(GeminiHeaders.API_KEY)
             }
         )
         .connectTimeout(networkConfig.connectionTimeout)

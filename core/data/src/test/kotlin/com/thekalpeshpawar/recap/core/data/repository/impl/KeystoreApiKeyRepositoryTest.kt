@@ -4,12 +4,9 @@ import com.google.protobuf.kotlin.toByteString
 import com.thekalpeshpawar.recap.core.data.crypto.ApiKeyCipher
 import com.thekalpeshpawar.recap.core.data.crypto.EncryptedKey
 import com.thekalpeshpawar.recap.core.data.repository.FakeDataStore
-import com.thekalpeshpawar.recap.core.data.repository.FakeGeminiNetworkDataSource
 import com.thekalpeshpawar.recap.core.datastore.RecapPreferences
 import com.thekalpeshpawar.recap.core.datastore.copy
 import com.thekalpeshpawar.recap.core.model.ApiKeyState
-import com.thekalpeshpawar.recap.core.model.KeyCheck
-import com.thekalpeshpawar.recap.core.network.NetworkError
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -27,7 +24,6 @@ import org.mockito.kotlin.whenever
 import javax.crypto.AEADBadTagException
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -39,7 +35,6 @@ class KeystoreApiKeyRepositoryTest {
 
     private val dataStore = FakeDataStore(RecapPreferences.getDefaultInstance())
     private val apiKeyCipher: ApiKeyCipher = mock()
-    private val networkDataSource = FakeGeminiNetworkDataSource()
 
     @Before
     fun setUp() {
@@ -56,7 +51,6 @@ class KeystoreApiKeyRepositoryTest {
     private fun TestScope.createRepository() = KeystoreApiKeyRepository(
         preferencesDataStore = dataStore,
         apiKeyCipher = apiKeyCipher,
-        geminiNetworkDataSource = networkDataSource,
         ioDispatcher = StandardTestDispatcher(testScheduler),
     )
 
@@ -68,9 +62,6 @@ class KeystoreApiKeyRepositoryTest {
             }
         }
     }
-
-    private fun notRetryable(httpCode: Int) =
-        NetworkError.NotRetryable(httpCode = httpCode, reason = null, message = "HTTP $httpCode")
 
     @Test
     fun `saving stores only the encrypted key`() = runTest {
@@ -165,55 +156,11 @@ class KeystoreApiKeyRepositoryTest {
     }
 
     @Test
-    fun `checkKey sends the key and returns VALID on success without saving it`() = runTest {
-        val repository = createRepository()
-
-        assertEquals(KeyCheck.VALID, repository.checkKey(testKey))
-        assertEquals(testKey, networkDataSource.lastCheckedKey)
-        assertTrue(dataStore.data.first().apiKeyCiphertext.isEmpty)
-    }
-
-    @Test
-    fun `checkKey returns REJECTED for 400, 401 and 403`() = runTest {
-        val repository = createRepository()
-
-        listOf(400, 401, 403).forEach { httpCode ->
-            networkDataSource.checkKeyError = notRetryable(httpCode)
-            assertEquals(KeyCheck.REJECTED, repository.checkKey(testKey), "HTTP $httpCode")
-        }
-    }
-
-    @Test
-    fun `checkKey returns OFFLINE when Gemini cannot be reached`() = runTest {
-        networkDataSource.checkKeyError = NetworkError.Retryable(httpCode = null, message = "No connection")
-        val repository = createRepository()
-
-        assertEquals(KeyCheck.OFFLINE, repository.checkKey(testKey))
-    }
-
-    @Test
-    fun `checkKey returns VALID when the key is rate limited`() = runTest {
-        networkDataSource.checkKeyError = NetworkError.RateLimited(model = null, retryDelay = null)
-        val repository = createRepository()
-
-        assertEquals(KeyCheck.VALID, repository.checkKey(testKey))
-    }
-
-    @Test
-    fun `checkKey rethrows an unexpected error`() = runTest {
-        networkDataSource.checkKeyError = notRetryable(404)
-        val repository = createRepository()
-
-        assertFailsWith<NetworkError.NotRetryable> { repository.checkKey(testKey) }
-    }
-
-    @Test
     fun `keyForRequest loads the stored key once on the first request`() {
         runBlocking { storeEncryptedKey(testKey) }
         val repository = KeystoreApiKeyRepository(
             preferencesDataStore = dataStore,
             apiKeyCipher = apiKeyCipher,
-            geminiNetworkDataSource = networkDataSource,
             ioDispatcher = UnconfinedTestDispatcher(),
         )
 

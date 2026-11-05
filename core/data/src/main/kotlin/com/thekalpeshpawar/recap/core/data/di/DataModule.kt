@@ -6,8 +6,10 @@ import com.thekalpeshpawar.recap.core.data.repository.VoiceNoteRepository
 import com.thekalpeshpawar.recap.core.data.repository.impl.DataStoreSettingsRepository
 import com.thekalpeshpawar.recap.core.data.repository.impl.KeystoreApiKeyRepository
 import com.thekalpeshpawar.recap.core.data.repository.impl.OfflineVoiceNoteRepositoryImpl
-import com.thekalpeshpawar.recap.core.data.util.ConnectivityManagerNetworkMonitor
-import com.thekalpeshpawar.recap.core.data.util.NetworkMonitor
+import com.thekalpeshpawar.recap.core.data.utils.ApiKeyChecker
+import com.thekalpeshpawar.recap.core.data.utils.ConnectivityManagerNetworkMonitor
+import com.thekalpeshpawar.recap.core.data.utils.GeminiApiKeyChecker
+import com.thekalpeshpawar.recap.core.data.utils.NetworkMonitor
 import com.thekalpeshpawar.recap.core.network.ApiKeyProvider
 import dagger.Binds
 import dagger.Module
@@ -42,4 +44,9 @@ abstract class DataModule {
     abstract fun bindApiKeyRepository(
         impl: KeystoreApiKeyRepository
     ): ApiKeyRepository
+
+    @Binds
+    abstract fun bindApiKeyChecker(
+        impl: GeminiApiKeyChecker
+    ): ApiKeyChecker
 }

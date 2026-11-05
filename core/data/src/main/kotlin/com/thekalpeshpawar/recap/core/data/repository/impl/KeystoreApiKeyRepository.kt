@@ -11,10 +11,7 @@ import com.thekalpeshpawar.recap.core.data.repository.ApiKeyRepository
 import com.thekalpeshpawar.recap.core.datastore.RecapPreferences
 import com.thekalpeshpawar.recap.core.datastore.copy
 import com.thekalpeshpawar.recap.core.model.ApiKeyState
-import com.thekalpeshpawar.recap.core.model.KeyCheck
 import com.thekalpeshpawar.recap.core.network.ApiKeyProvider
-import com.thekalpeshpawar.recap.core.network.NetworkError
-import com.thekalpeshpawar.recap.core.network.dataSource.GeminiNetworkDataSource
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -30,11 +27,13 @@ import java.security.ProviderException
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * [ApiKeyRepository] that stores the key Keystore-encrypted in DataStore and keeps the decrypted key in memory.
+ */
 @Singleton
 class KeystoreApiKeyRepository @Inject constructor(
     private val preferencesDataStore: DataStore<RecapPreferences>,
     private val apiKeyCipher: ApiKeyCipher,
-    private val geminiNetworkDataSource: GeminiNetworkDataSource,
     @param:Dispatcher(RecapDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) : ApiKeyRepository, ApiKeyProvider {
 
@@ -88,22 +87,6 @@ class KeystoreApiKeyRepository @Inject constructor(
             }
             cachedKey = null
             loaded = false
-        }
-    }
-
-    override suspend fun checkKey(key: String): KeyCheck {
-        try {
-            geminiNetworkDataSource.checkKey(key)
-            return KeyCheck.VALID
-        } catch (e: NetworkError.NotRetryable) {
-            when (e.httpCode) {
-                400, 401, 403 -> return KeyCheck.REJECTED
-                else -> throw e
-            }
-        } catch (_: NetworkError.Retryable) {
-            return KeyCheck.OFFLINE
-        } catch (_: NetworkError.RateLimited) {
-            return KeyCheck.VALID
         }
     }
 

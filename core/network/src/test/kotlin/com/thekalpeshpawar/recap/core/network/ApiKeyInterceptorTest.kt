@@ -1,5 +1,6 @@
 package com.thekalpeshpawar.recap.core.network
 
+import com.thekalpeshpawar.recap.core.network.utils.GeminiHeaders
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -15,7 +16,7 @@ class ApiKeyInterceptorTest {
 
     lateinit var mockServer: MockWebServer
 
-    private val header = "x-goog-api-key"
+    private val header = GeminiHeaders.API_KEY
     private val savedKey = "saved-key"
 
     private val explicitKey = "typed-key"

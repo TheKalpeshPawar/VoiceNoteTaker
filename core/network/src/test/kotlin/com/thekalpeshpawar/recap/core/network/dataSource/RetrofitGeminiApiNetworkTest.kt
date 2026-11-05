@@ -188,6 +188,14 @@ class RetrofitGeminiApiNetworkTest {
     }
 
     @Test
+    fun `uploadAudio throws NotRetryable when the expiration time cannot be read`() = runTest {
+        server.enqueue(uploadStart(chunkSize = 4))
+        server.enqueue(ok(fixture("upload_finalize.json").replace("2026-10-19T12:25:07.400781552Z", "not a time")))
+
+        assertFailsWith<NetworkError.NotRetryable> { dataSource.uploadAudio(GeminiTestData.fakeAudioFile(3)) }
+    }
+
+    @Test
     fun `uploadAudio throws NotRetryable when the start response has no upload URL`() = runTest {
         server.enqueue(uploadStart(chunkSize = 4, uploadUrl = null))
 

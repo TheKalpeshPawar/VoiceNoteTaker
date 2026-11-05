@@ -12,6 +12,7 @@ dependencies {
     implementation(projects.core.database)
     implementation(projects.core.common)
     implementation(projects.core.datastore)
+    implementation(projects.core.network)
 
     api(projects.core.model)
 

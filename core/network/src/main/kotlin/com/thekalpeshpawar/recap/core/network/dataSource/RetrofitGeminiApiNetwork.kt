@@ -23,7 +23,15 @@ class RetrofitGeminiApiNetwork @Inject constructor(
     private val geminiFileApi: GeminiFileApi
 ) : GeminiNetworkDataSource {
 
-    override suspend fun listModels(): ModelListResponse = networkCall { geminiApi.listModels(1) }
+    override suspend fun checkKey(key: String) {
+        networkCall {
+            geminiApi.listModels(1, key)
+        }
+    }
+
+    override suspend fun listModels(): ModelListResponse = networkCall {
+        geminiApi.listModels(1, null)
+    }
 
     override suspend fun uploadAudio(file: File): RemoteFileDto = networkCall {
 

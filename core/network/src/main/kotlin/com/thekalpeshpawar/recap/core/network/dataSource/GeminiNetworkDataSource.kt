@@ -8,6 +8,8 @@ import java.io.File
 
 
 interface GeminiNetworkDataSource {
+
+    suspend fun checkKey(key: String)
     suspend fun listModels(): ModelListResponse
     suspend fun uploadAudio(file: File): RemoteFileDto
     suspend fun createInteraction(request: InteractionRequest): InteractionResponse

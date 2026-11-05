@@ -1,6 +1,7 @@
 package com.thekalpeshpawar.recap.core.recording
 
 import com.thekalpeshpawar.recap.core.data.repository.VoiceNoteRepository
+import com.thekalpeshpawar.recap.core.model.FailureReasons
 import com.thekalpeshpawar.recap.core.model.ProcessingStatus
 import com.thekalpeshpawar.recap.core.model.VoiceNote
 import com.thekalpeshpawar.recap.core.model.VoiceNoteCard
@@ -26,6 +27,7 @@ class FakeVoiceNoteRepository : VoiceNoteRepository {
      * @property duration recorded time saved on Stop; zero until then.
      * @property waveform levels saved on Stop; empty until then.
      * @property failureReason reason saved with `FAILED`, e.g. `RECORDING_NOT_SAVED`; null otherwise.
+     * @property createdAt when the recording started, e.g. `2026-11-05T09:59:00Z`.
      */
     data class Row(
         val processingModel: String?,
@@ -34,6 +36,7 @@ class FakeVoiceNoteRepository : VoiceNoteRepository {
         val duration: Duration = Duration.ZERO,
         val waveform: List<Int> = emptyList(),
         val failureReason: String? = null,
+        val createdAt: Instant = Instant.fromEpochMilliseconds(0),
     )
 
     val rows = mutableMapOf<String, Row>()
@@ -60,7 +63,19 @@ class FakeVoiceNoteRepository : VoiceNoteRepository {
         rows.remove(id)
     }
 
-    override suspend fun failInterruptedRecordings(startedBefore: Instant): List<String> = emptyList()
+    /** Fails every `RECORDING` row created before [startedBefore], like the real repository, and returns their paths. */
+    override suspend fun failInterruptedRecordings(startedBefore: Instant): List<String> {
+        val interrupted = rows.filterValues { row ->
+            row.status == ProcessingStatus.RECORDING && row.createdAt < startedBefore
+        }
+        interrupted.forEach { (id, row) ->
+            rows[id] = row.copy(
+                status = ProcessingStatus.FAILED,
+                failureReason = FailureReasons.RECORDING_INTERRUPTED,
+            )
+        }
+        return interrupted.values.map { it.audioPath }
+    }
 
     override fun observeCards(): Flow<List<VoiceNoteCard>> = emptyFlow()
 

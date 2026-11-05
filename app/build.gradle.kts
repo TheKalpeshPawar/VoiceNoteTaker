@@ -27,6 +27,7 @@ android {
 dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.recording)
+    implementation(projects.core.common)
 
     implementation(projects.feature.voicenotes.api)
     implementation(projects.feature.voicenotes.impl)

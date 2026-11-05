@@ -1,8 +1,16 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.recap.android.application)
     alias(libs.plugins.recap.android.application.compose)
     alias(libs.plugins.recap.hilt)
 }
+
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val debugGeminiApiKey: String = localProperties.getProperty("GEMINI_API_KEY", "")
 
 android {
     namespace = "com.thekalpeshpawar.recap"
@@ -15,8 +23,16 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     buildTypes {
+        debug {
+            buildConfigField("String", "GEMINI_API_KEY", "\"$debugGeminiApiKey\"")
+        }
         release {
+            buildConfigField("String", "GEMINI_API_KEY", "\"\"")
             optimization {
                 enable = false
             }
@@ -28,6 +44,7 @@ dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.recording)
     implementation(projects.core.common)
+    implementation(projects.core.data)
 
     implementation(projects.feature.voicenotes.api)
     implementation(projects.feature.voicenotes.impl)

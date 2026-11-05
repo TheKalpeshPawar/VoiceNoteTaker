@@ -1,5 +1,10 @@
 package com.thekalpeshpawar.recap.feature.voicenotes.impl
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,8 +16,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -32,11 +41,46 @@ internal fun VoiceNotesScreen(
     viewModel: VoiceNotesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var microphoneDenied by rememberSaveable { mutableStateOf(false) }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) { results ->
+        if (results[Manifest.permission.RECORD_AUDIO] == true) {
+            viewModel.onIntent(VoiceNotesIntent.StartRecording)
+        } else {
+            microphoneDenied = true
+        }
+    }
 
     VoiceNotesContent(
         state = state,
-        onIntent = viewModel::onIntent,
+        onIntent = { intent ->
+            when (intent) {
+                VoiceNotesIntent.StartRecording -> {
+                    microphoneDenied = false
+                    if (
+                        context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+                        PackageManager.PERMISSION_GRANTED
+                    ) {
+                        viewModel.onIntent(intent)
+                    } else {
+                        permissionLauncher.launch(
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                arrayOf(Manifest.permission.RECORD_AUDIO)
+                            }
+                        )
+                    }
+                }
+
+                VoiceNotesIntent.StopRecording -> viewModel.onIntent(intent)
+            }
+        },
         modifier = modifier,
+        microphoneDenied = microphoneDenied,
     )
 }
 
@@ -46,6 +90,7 @@ internal fun VoiceNotesContent(
     state: VoiceNotesState,
     onIntent: (VoiceNotesIntent) -> Unit,
     modifier: Modifier = Modifier,
+    microphoneDenied: Boolean = false,
 ) {
     val recorderState = state.recorder
 
@@ -83,6 +128,15 @@ internal fun VoiceNotesContent(
                 ) {
                     Text(text = stringResource(R.string.feature_voicenotes_impl_stop))
                 }
+            }
+
+            if (microphoneDenied) {
+                Text(
+                    text = stringResource(R.string.feature_voicenotes_impl_microphone_denied),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                )
             }
         }
     }
@@ -135,6 +189,18 @@ private fun VoiceNotesContentRecordingPreview() {
                 recorder = RecorderState.Recording(recordingId = "preview", elapsed = 12.seconds, level = 37),
             ),
             onIntent = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun VoiceNotesContentMicrophoneDeniedPreview() {
+    RecapTheme {
+        VoiceNotesContent(
+            state = VoiceNotesState(recorder = RecorderState.Idle),
+            onIntent = {},
+            microphoneDenied = true,
         )
     }
 }

@@ -5,6 +5,7 @@
     <string name="feature_voicenotes_impl_recording">Recording %1$s · level %2$d</string>
     <string name="feature_voicenotes_impl_paused">Paused %1$s</string>
     <string name="feature_voicenotes_impl_saving">Saving…</string>
+    <string name="feature_voicenotes_impl_microphone_denied">Recap needs the microphone to record.</string>
     <string name="feature_voicenotes_impl_failed_microphone_busy">The microphone is in use by another app.</string>
     <string name="feature_voicenotes_impl_failed_storage_full">Not enough storage to record.</string>
     <string name="feature_voicenotes_impl_failed_too_short">The recording was too short and was not saved.</string>

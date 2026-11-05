@@ -1,46 +1,140 @@
 package com.thekalpeshpawar.recap.feature.voicenotes.impl
 
-import androidx.compose.foundation.layout.Box
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thekalpeshpawar.recap.core.designsystem.theme.RecapTheme
+import com.thekalpeshpawar.recap.core.recording.RecorderFailure
+import com.thekalpeshpawar.recap.core.recording.RecorderState
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
+/** Main screen; for now shows the recorder state with one Record / Stop button. */
 @Composable
 internal fun VoiceNotesScreen(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    viewModel: VoiceNotesViewModel = hiltViewModel(),
 ) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
-    Scaffold(
-        modifier = modifier
-    ) { innerPadding ->
+    VoiceNotesContent(
+        state = state,
+        onIntent = viewModel::onIntent,
+        modifier = modifier,
+    )
+}
 
-        Box(
-            modifier = Modifier.fillMaxSize()
-                .padding(innerPadding),
-            contentAlignment = Alignment.Center,
+/** Stateless content of [VoiceNotesScreen]: the recorder state as text and the button for it. */
+@Composable
+internal fun VoiceNotesContent(
+    state: VoiceNotesState,
+    onIntent: (VoiceNotesIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val recorderState = state.recorder
+
+    Scaffold(modifier = modifier) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = stringResource(
-                    R.string.feature_voicenotes_impl_no_recordings
-                )
+                text = recorderState.statusText(),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
             )
+
+            when (recorderState) {
+                RecorderState.Idle, is RecorderState.Failed -> Button(
+                    onClick = { onIntent(VoiceNotesIntent.StartRecording) },
+                ) {
+                    Text(text = stringResource(R.string.feature_voicenotes_impl_record))
+                }
+
+                is RecorderState.Recording, is RecorderState.Paused -> Button(
+                    onClick = { onIntent(VoiceNotesIntent.StopRecording) },
+                ) {
+                    Text(text = stringResource(R.string.feature_voicenotes_impl_stop))
+                }
+
+                is RecorderState.Saving -> Button(
+                    onClick = { onIntent(VoiceNotesIntent.StopRecording) },
+                    enabled = false,
+                ) {
+                    Text(text = stringResource(R.string.feature_voicenotes_impl_stop))
+                }
+            }
         }
-
     }
+}
 
+/** Status line for this state, e.g. "Recording 00:12 · level 37". */
+@Composable
+private fun RecorderState.statusText(): String = when (this) {
+    RecorderState.Idle -> stringResource(R.string.feature_voicenotes_impl_ready)
+    is RecorderState.Recording -> stringResource(
+        R.string.feature_voicenotes_impl_recording,
+        elapsed.toTimerText(),
+        level,
+    )
+    is RecorderState.Paused -> stringResource(R.string.feature_voicenotes_impl_paused, elapsed.toTimerText())
+    is RecorderState.Saving -> stringResource(R.string.feature_voicenotes_impl_saving)
+    is RecorderState.Failed -> stringResource(reason.messageRes())
+}
+
+/** Message shown for this failure, e.g. "The microphone is in use by another app." */
+@StringRes
+private fun RecorderFailure.messageRes(): Int = when (this) {
+    RecorderFailure.MICROPHONE_BUSY -> R.string.feature_voicenotes_impl_failed_microphone_busy
+    RecorderFailure.STORAGE_FULL -> R.string.feature_voicenotes_impl_failed_storage_full
+    RecorderFailure.TOO_SHORT -> R.string.feature_voicenotes_impl_failed_too_short
+}
+
+/** This duration as minutes and seconds, e.g. "03:07". */
+private fun Duration.toTimerText(): String = toComponents { minutes, seconds, _ ->
+    "${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}"
 }
 
 @Preview
 @Composable
-internal fun VoiceNotesScreenPreview()  {
+private fun VoiceNotesContentIdlePreview() {
     RecapTheme {
-        VoiceNotesScreen()
+        VoiceNotesContent(
+            state = VoiceNotesState(recorder = RecorderState.Idle),
+            onIntent = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun VoiceNotesContentRecordingPreview() {
+    RecapTheme {
+        VoiceNotesContent(
+            state = VoiceNotesState(
+                recorder = RecorderState.Recording(recordingId = "preview", elapsed = 12.seconds, level = 37),
+            ),
+            onIntent = {},
+        )
     }
 }

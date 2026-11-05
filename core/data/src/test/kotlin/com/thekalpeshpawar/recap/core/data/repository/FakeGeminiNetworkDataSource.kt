@@ -3,7 +3,7 @@ package com.thekalpeshpawar.recap.core.data.repository
 import com.thekalpeshpawar.recap.core.network.NetworkError
 import com.thekalpeshpawar.recap.core.network.dataSource.GeminiNetworkDataSource
 import com.thekalpeshpawar.recap.core.network.model.ModelListResponse
-import com.thekalpeshpawar.recap.core.network.model.file.RemoteFileDto
+import com.thekalpeshpawar.recap.core.network.model.file.UploadedFile
 import com.thekalpeshpawar.recap.core.network.model.interaction.InteractionRequest
 import com.thekalpeshpawar.recap.core.network.model.interaction.InteractionResponse
 import java.io.File
@@ -28,7 +28,7 @@ class FakeGeminiNetworkDataSource : GeminiNetworkDataSource {
 
     override suspend fun listModels(): ModelListResponse = TODO("Not used in these tests")
 
-    override suspend fun uploadAudio(file: File): RemoteFileDto = TODO("Not used in these tests")
+    override suspend fun uploadAudio(file: File): UploadedFile = TODO("Not used in these tests")
 
     override suspend fun createInteraction(request: InteractionRequest): InteractionResponse =
         TODO("Not used in these tests")

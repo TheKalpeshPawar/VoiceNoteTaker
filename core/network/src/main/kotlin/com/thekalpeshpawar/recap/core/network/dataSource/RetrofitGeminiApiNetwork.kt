@@ -4,9 +4,9 @@ import com.thekalpeshpawar.recap.core.network.NetworkError
 import com.thekalpeshpawar.recap.core.network.mapHttpError
 import com.thekalpeshpawar.recap.core.network.model.FileChunkRequestBody
 import com.thekalpeshpawar.recap.core.network.model.ModelListResponse
-import com.thekalpeshpawar.recap.core.network.model.file.RemoteFileDto
 import com.thekalpeshpawar.recap.core.network.model.file.UploadFileMetadata
 import com.thekalpeshpawar.recap.core.network.model.file.UploadStartRequest
+import com.thekalpeshpawar.recap.core.network.model.file.UploadedFile
 import com.thekalpeshpawar.recap.core.network.model.interaction.InteractionRequest
 import com.thekalpeshpawar.recap.core.network.model.interaction.InteractionResponse
 import com.thekalpeshpawar.recap.core.network.networkCall
@@ -16,6 +16,7 @@ import retrofit2.Response
 import java.io.File
 import java.io.IOException
 import javax.inject.Inject
+import kotlin.time.Instant
 
 class RetrofitGeminiApiNetwork @Inject constructor(
     private val geminiApi: GeminiApi,
@@ -32,7 +33,7 @@ class RetrofitGeminiApiNetwork @Inject constructor(
         geminiApi.listModels(1, null)
     }
 
-    override suspend fun uploadAudio(file: File): RemoteFileDto = networkCall {
+    override suspend fun uploadAudio(file: File): UploadedFile = networkCall {
 
         val fileSize = file.length()
 
@@ -86,7 +87,7 @@ class RetrofitGeminiApiNetwork @Inject constructor(
             currOffSet += chunkSize
         }
 
-        geminiFileApi.finishUpload(
+        val remoteFile = geminiFileApi.finishUpload(
             uploadUrl = uploadUrl,
             offset = currOffSet,
             bytes = FileChunkRequestBody(
@@ -95,6 +96,19 @@ class RetrofitGeminiApiNetwork @Inject constructor(
                 byteCount = fileSize - currOffSet
             ),
         ).file
+
+        val expiresAt = try {
+            Instant.parse(remoteFile.expirationTime)
+        } catch (exception: IllegalArgumentException) {
+            throw NetworkError.NotRetryable(
+                httpCode = null,
+                reason = null,
+                message = "Upload response had an unreadable expiration time: ${remoteFile.expirationTime}",
+                cause = exception,
+            )
+        }
+
+        UploadedFile(uri = remoteFile.uri, expiresAt = expiresAt)
     }
 
     override suspend fun createInteraction(request: InteractionRequest): InteractionResponse =

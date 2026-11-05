@@ -23,6 +23,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 /** [RetrofitGeminiApiNetwork] against a local server: what it sends, and what it returns or throws. */
 class RetrofitGeminiApiNetworkTest {
@@ -136,8 +137,8 @@ class RetrofitGeminiApiNetworkTest {
 
         val uploaded = dataSource.uploadAudio(file)
 
-        assertEquals("files/1fnchtq4pez2", uploaded.name)
         assertEquals(GeminiTestData.TEST_FILE_URI, uploaded.uri)
+        assertEquals(Instant.parse("2026-10-19T12:25:07.400781552Z"), uploaded.expiresAt)
 
         val start = server.takeRequest()
         assertEquals("POST", start.method)

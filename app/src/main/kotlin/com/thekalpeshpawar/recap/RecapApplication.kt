@@ -2,9 +2,12 @@ package com.thekalpeshpawar.recap
 
 import android.app.Application
 import com.thekalpeshpawar.recap.core.common.dispatchers.di.ApplicationScope
+import com.thekalpeshpawar.recap.core.data.repository.ApiKeyRepository
+import com.thekalpeshpawar.recap.core.model.ApiKeyState
 import com.thekalpeshpawar.recap.core.recording.RecordingRecovery
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.time.Clock
@@ -22,6 +25,9 @@ class RecapApplication : Application() {
     @Inject
     lateinit var clock: Clock
 
+    @Inject
+    lateinit var apiKeyRepository: ApiKeyRepository
+
     override fun onCreate() {
         super.onCreate()
 
@@ -29,6 +35,14 @@ class RecapApplication : Application() {
 
         applicationScope.launch {
             recordingRecovery.recovery(startedAt)
+        }
+
+        if (BuildConfig.DEBUG && BuildConfig.GEMINI_API_KEY.isNotBlank()) {
+            applicationScope.launch {
+                if (apiKeyRepository.keyState.first() == ApiKeyState.Absent) {
+                    apiKeyRepository.saveKey(BuildConfig.GEMINI_API_KEY)
+                }
+            }
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.thekalpeshpawar.recap.core.network.di
 
+import com.thekalpeshpawar.recap.core.network.ApiKeyInterceptor
 import com.thekalpeshpawar.recap.core.network.NetworkConfig
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.Serializable
@@ -11,7 +12,6 @@ import org.junit.Test
 import retrofit2.http.GET
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-
 
 class NetworkModuleTest {
 
@@ -50,7 +50,10 @@ class NetworkModuleTest {
 
         val retrofit = NetworkModule.provideRetrofit(
             networkConfig = config,
-            okHttpClient = NetworkModule.provideOkHttpClient(config),
+            okHttpClient = NetworkModule.provideOkHttpClient(
+                config,
+                ApiKeyInterceptor { null }
+            ),
             json = NetworkModule.provideJson()
         )
 
@@ -63,6 +66,4 @@ class NetworkModuleTest {
         assertEquals("GET", request.method)
         assertEquals("/v1beta/ping", request.url.encodedPath)
     }
-
-
 }

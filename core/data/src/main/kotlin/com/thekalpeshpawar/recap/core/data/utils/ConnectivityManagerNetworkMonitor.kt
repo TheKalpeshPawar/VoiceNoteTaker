@@ -1,4 +1,4 @@
-package com.thekalpeshpawar.recap.core.data.util
+package com.thekalpeshpawar.recap.core.data.utils
 
 import android.Manifest
 import android.content.Context

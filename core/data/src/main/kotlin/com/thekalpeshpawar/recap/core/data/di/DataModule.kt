@@ -1,16 +1,20 @@
 package com.thekalpeshpawar.recap.core.data.di
 
+import com.thekalpeshpawar.recap.core.data.repository.ApiKeyRepository
 import com.thekalpeshpawar.recap.core.data.repository.SettingsRepository
 import com.thekalpeshpawar.recap.core.data.repository.VoiceNoteRepository
 import com.thekalpeshpawar.recap.core.data.repository.impl.DataStoreSettingsRepository
+import com.thekalpeshpawar.recap.core.data.repository.impl.KeystoreApiKeyRepository
 import com.thekalpeshpawar.recap.core.data.repository.impl.OfflineVoiceNoteRepositoryImpl
-import com.thekalpeshpawar.recap.core.data.util.ConnectivityManagerNetworkMonitor
-import com.thekalpeshpawar.recap.core.data.util.NetworkMonitor
+import com.thekalpeshpawar.recap.core.data.utils.ApiKeyChecker
+import com.thekalpeshpawar.recap.core.data.utils.ConnectivityManagerNetworkMonitor
+import com.thekalpeshpawar.recap.core.data.utils.GeminiApiKeyChecker
+import com.thekalpeshpawar.recap.core.data.utils.NetworkMonitor
+import com.thekalpeshpawar.recap.core.network.ApiKeyProvider
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -20,7 +24,6 @@ abstract class DataModule {
     abstract fun bindVoiceNoteRepository(
         impl: OfflineVoiceNoteRepositoryImpl
     ): VoiceNoteRepository
-
 
     @Binds
     abstract fun bindNetworkMonitor(
@@ -32,4 +35,18 @@ abstract class DataModule {
         impl: DataStoreSettingsRepository
     ): SettingsRepository
 
+    @Binds
+    abstract fun bindApiKeyProvider(
+        impl: KeystoreApiKeyRepository
+    ): ApiKeyProvider
+
+    @Binds
+    abstract fun bindApiKeyRepository(
+        impl: KeystoreApiKeyRepository
+    ): ApiKeyRepository
+
+    @Binds
+    abstract fun bindApiKeyChecker(
+        impl: GeminiApiKeyChecker
+    ): ApiKeyChecker
 }

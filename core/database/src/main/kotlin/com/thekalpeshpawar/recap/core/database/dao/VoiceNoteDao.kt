@@ -5,7 +5,9 @@ import androidx.room.Insert
 import androidx.room.Query
 import com.thekalpeshpawar.recap.core.database.model.VoiceNoteCardRow
 import com.thekalpeshpawar.recap.core.database.model.VoiceNoteEntity
+import com.thekalpeshpawar.recap.core.model.ProcessingJob
 import com.thekalpeshpawar.recap.core.model.ProcessingStatus
+import com.thekalpeshpawar.recap.core.model.WaitingReason
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -63,10 +65,90 @@ interface VoiceNoteDao {
 
     @Query(
         "UPDATE voice_notes " +
-                "SET processingStatus = 'FAILED', failureReason = :reason, updatedAt = :updatedAt " +
+                "SET processingStatus = 'FAILED', failureReason = :reason, processingJob = NULL, " +
+                "updatedAt = :updatedAt " +
                 "WHERE recordingId = :id"
     )
     suspend fun failVoiceNote(id: String, reason: String, updatedAt: Long)
+
+    @Query(
+        "UPDATE voice_notes " +
+                "SET processingStatus = 'PENDING', processingJob = :job, transientFailures = 0, " +
+                "waitingReason = NULL, waitingModel = NULL, failureReason = NULL, updatedAt = :updatedAt " +
+                "WHERE recordingId = :id"
+    )
+    suspend fun requestProcessing(
+        id: String,
+        job: ProcessingJob,
+        updatedAt: Long
+    )
+
+    @Query(
+        "UPDATE voice_notes " +
+                "SET processingStatus = 'PROCESSING', waitingReason = NULL, waitingModel = NULL, " +
+                "updatedAt = :updatedAt " +
+                "WHERE recordingId = :id"
+    )
+    suspend fun markProcessing(id: String, updatedAt: Long)
+
+    @Query(
+        "UPDATE voice_notes " +
+                "SET processingStatus = 'PENDING', waitingReason = :reason, waitingModel = :model, " +
+                "updatedAt = :updatedAt " +
+                "WHERE recordingId = :id"
+    )
+    suspend fun setWaiting(id: String, reason: WaitingReason, model: String?, updatedAt: Long)
+
+    @Query(
+        "UPDATE voice_notes " +
+                "SET processingStatus = 'PENDING', transientFailures = transientFailures + 1, " +
+                "updatedAt = :updatedAt " +
+                "WHERE recordingId = :id"
+    )
+    suspend fun incrementTransientFailures(id: String, updatedAt: Long)
+
+    @Query(
+        "UPDATE voice_notes " +
+                "SET remoteFileUri = :uri, remoteFileExpiresAt = :expiresAt, updatedAt = :updatedAt " +
+                "WHERE recordingId = :id"
+    )
+    suspend fun saveUpload(id: String, uri: String, expiresAt: Long, updatedAt: Long)
+
+    @Query(
+        "UPDATE voice_notes " +
+                "SET remoteFileUri = NULL, remoteFileExpiresAt = NULL, updatedAt = :updatedAt " +
+                "WHERE recordingId = :id"
+    )
+    suspend fun clearUpload(id: String, updatedAt: Long)
+
+    @Query(
+        "UPDATE voice_notes " +
+                "SET processingStatus = 'READY', transcript = :transcript, summary = :summary, " +
+                "title = CASE WHEN titleEditedByUser = 1 THEN title ELSE :title END, " +
+                "processingJob = NULL, waitingReason = NULL, waitingModel = NULL, failureReason = NULL, " +
+                "transientFailures = 0, updatedAt = :updatedAt " +
+                "WHERE recordingId = :id"
+    )
+    suspend fun saveProcessingResult(
+        id: String,
+        transcript: String,
+        title: String,
+        summary: String?,
+        updatedAt: Long
+    )
+
+    @Query(
+        "UPDATE voice_notes " +
+                "SET processingStatus = 'READY', summary = :summary, " +
+                "title = CASE WHEN titleEditedByUser = 1 THEN title ELSE :title END, " +
+                "processingJob = NULL, waitingReason = NULL, waitingModel = NULL, failureReason = NULL, " +
+                "transientFailures = 0, updatedAt = :updatedAt " +
+                "WHERE recordingId = :id"
+    )
+    suspend fun saveSummary(id: String, title: String, summary: String, updatedAt: Long)
+
+    @Query("SELECT recordingId FROM voice_notes WHERE waitingReason = 'NO_API_KEY'")
+    suspend fun idsWaitingForKey(): List<String>
 
     @Query("DELETE FROM voice_notes WHERE recordingId = :id")
     suspend fun deleteVoiceNote(id: String)

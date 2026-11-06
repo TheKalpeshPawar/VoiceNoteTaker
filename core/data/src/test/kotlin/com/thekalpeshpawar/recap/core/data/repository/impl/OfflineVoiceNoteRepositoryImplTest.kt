@@ -9,7 +9,9 @@ import com.thekalpeshpawar.recap.core.data.repository.recordingInProgress
 import com.thekalpeshpawar.recap.core.data.repository.testVoiceNoteEntity
 import com.thekalpeshpawar.recap.core.data.repository.testWaveform
 import com.thekalpeshpawar.recap.core.model.FailureReasons
+import com.thekalpeshpawar.recap.core.model.ProcessingJob
 import com.thekalpeshpawar.recap.core.model.ProcessingStatus
+import com.thekalpeshpawar.recap.core.model.WaitingReason
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -333,6 +335,125 @@ class OfflineVoiceNoteRepositoryImplTest {
         val other = voiceNoteRepository.observeVoiceCard(olderReadyNote.recordingId).first()
         assertEquals(ProcessingStatus.READY, other?.processingStatus)
         assertNull(other?.failureReason)
+    }
+
+    @Test
+    fun `processing result keeps a renamed title and stamps the update time`() = runTest {
+        // GIVEN
+        val dao = FakeVoiceNoteDao()
+        val repository = OfflineVoiceNoteRepositoryImpl(clock = clock, voiceNoteDao = dao)
+        dao.insertVoiceNote(
+            testVoiceNoteEntity(
+                recordingId = testRecordingId,
+                title = "My title",
+                titleEditedByUser = true,
+                processingStatus = ProcessingStatus.PROCESSING,
+                processingJob = ProcessingJob.FULL,
+            )
+        )
+
+        // WHEN
+        repository.saveProcessingResult(testRecordingId, "Spoken words", "Gemini title", "A summary.")
+
+        // THEN
+        val note = repository.getVoiceNote(testRecordingId)
+        assertNotNull(note)
+        assertEquals("My title", note.title)
+        assertEquals("Spoken words", note.transcript)
+        assertEquals(ProcessingStatus.READY, note.processingStatus)
+        assertNull(note.processingJob)
+        assertEquals(clock.now(), note.updatedAt)
+    }
+
+    @Test
+    fun `addTransientFailure returns the new count`() = runTest {
+        // GIVEN
+        val dao = FakeVoiceNoteDao()
+        val repository = OfflineVoiceNoteRepositoryImpl(clock = clock, voiceNoteDao = dao)
+        dao.insertVoiceNote(testVoiceNoteEntity(recordingId = testRecordingId))
+
+        // WHEN / THEN
+        assertEquals(1, repository.addTransientFailure(testRecordingId))
+        assertEquals(2, repository.addTransientFailure(testRecordingId))
+    }
+
+    @Test
+    fun `addTransientFailure returns zero for a note that is gone`() = runTest {
+        val repository = OfflineVoiceNoteRepositoryImpl(clock = clock, voiceNoteDao = FakeVoiceNoteDao())
+
+        assertEquals(0, repository.addTransientFailure("missing"))
+    }
+
+    @Test
+    fun `saved upload expiry comes back as the same instant`() = runTest {
+        // GIVEN
+        val dao = FakeVoiceNoteDao()
+        val repository = OfflineVoiceNoteRepositoryImpl(clock = clock, voiceNoteDao = dao)
+        dao.insertVoiceNote(testVoiceNoteEntity(recordingId = testRecordingId))
+        val expiresAt = Instant.parse("2026-10-20T09:05:00Z")
+
+        // WHEN
+        repository.saveUpload(testRecordingId, "files/test-uri", expiresAt)
+
+        // THEN
+        val note = repository.getVoiceNote(testRecordingId)
+        assertEquals("files/test-uri", note?.remoteFileUri)
+        assertEquals(expiresAt, note?.remoteFileExpiresAt)
+
+        // WHEN
+        repository.clearUpload(testRecordingId)
+
+        // THEN
+        assertNull(repository.getVoiceNote(testRecordingId)?.remoteFileUri)
+        assertNull(repository.getVoiceNote(testRecordingId)?.remoteFileExpiresAt)
+    }
+
+    @Test
+    fun `requesting processing after a failure starts a fresh pending run`() = runTest {
+        // GIVEN
+        val dao = FakeVoiceNoteDao()
+        val repository = OfflineVoiceNoteRepositoryImpl(clock = clock, voiceNoteDao = dao)
+        dao.insertVoiceNote(
+            testVoiceNoteEntity(
+                recordingId = testRecordingId,
+                processingStatus = ProcessingStatus.FAILED,
+                failureReason = "API_ERROR",
+                transientFailures = 5,
+            )
+        )
+
+        // WHEN
+        repository.requestProcessing(testRecordingId, ProcessingJob.FULL)
+
+        // THEN
+        val note = repository.getVoiceNote(testRecordingId)
+        assertEquals(ProcessingStatus.PENDING, note?.processingStatus)
+        assertEquals(ProcessingJob.FULL, note?.processingJob)
+        assertNull(note?.failureReason)
+        assertEquals(0, note?.transientFailures)
+    }
+
+    @Test
+    fun `waiting for a key is listed and processing clears it`() = runTest {
+        // GIVEN
+        val dao = FakeVoiceNoteDao()
+        val repository = OfflineVoiceNoteRepositoryImpl(clock = clock, voiceNoteDao = dao)
+        dao.insertVoiceNote(testVoiceNoteEntity(recordingId = "no-key", processingStatus = ProcessingStatus.PENDING))
+        dao.insertVoiceNote(testVoiceNoteEntity(recordingId = "limited", processingStatus = ProcessingStatus.PENDING))
+
+        // WHEN
+        repository.setWaiting("no-key", WaitingReason.NO_API_KEY, null)
+        repository.setWaiting("limited", WaitingReason.RATE_LIMITED, "gemini-3.8-flash")
+
+        // THEN
+        assertEquals(listOf("no-key"), repository.idsWaitingForKey())
+
+        // WHEN
+        repository.markProcessing("no-key")
+
+        // THEN
+        assertEquals(emptyList(), repository.idsWaitingForKey())
+        assertEquals(ProcessingStatus.PROCESSING, repository.getVoiceNote("no-key")?.processingStatus)
     }
 
     private class MovingClock(var current: Instant) : Clock {

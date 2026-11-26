@@ -16,6 +16,9 @@ import javax.inject.Inject
 import kotlin.time.Duration
 import kotlin.time.toJavaDuration
 
+const val KEY_RECORDING_ID = "recordingId"
+const val KEY_REQUEST_MODEL = "requestModel"
+
 class WorkManagerProcessingScheduler @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val repository: VoiceNoteRepository
@@ -23,11 +26,6 @@ class WorkManagerProcessingScheduler @Inject constructor(
 
     private val workManager
         get() = WorkManager.getInstance(context)
-
-    companion object {
-        const val KEY_RECORDING_ID = "recordingId"
-        const val KEY_REQUEST_MODEL = "requestModel"
-    }
 
     override suspend fun request(
         id: String,

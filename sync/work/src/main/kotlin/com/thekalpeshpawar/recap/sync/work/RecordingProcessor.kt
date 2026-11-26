@@ -13,6 +13,7 @@ import com.thekalpeshpawar.recap.core.network.NetworkError
 import com.thekalpeshpawar.recap.core.network.dataSource.GeminiNetworkDataSource
 import com.thekalpeshpawar.recap.core.network.gemini.GeminiRequests
 import com.thekalpeshpawar.recap.core.network.gemini.ProcessingResult
+import com.thekalpeshpawar.recap.core.network.gemini.SummaryResult
 import com.thekalpeshpawar.recap.core.network.gemini.decodeOutput
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
@@ -82,10 +83,52 @@ class RecordingProcessor @Inject constructor(
                 voiceNoteRepository.clearUpload(id)
                 retryWithNewUpload(id, requestModel, model, settings, audioFile)
             } else {
-                handleFailure(id, requestModel, model, settings, error)
+                handleFailure(id, requestModel, model, settings, ProcessingJob.FULL, error)
             }
         } catch (error: NetworkError) {
-            handleFailure(id, requestModel, model, settings, error)
+            handleFailure(id, requestModel, model, settings, ProcessingJob.FULL, error)
+        }
+    }
+
+    suspend fun summarize(
+        id: String,
+        requestModel: String?
+    ) {
+        val note = voiceNoteRepository.getVoiceNote(id) ?: return
+
+        val key = apiKeyRepository.currentKey()
+        if (key == null) {
+            voiceNoteRepository.setWaiting(id, WaitingReason.NO_API_KEY, null)
+            return
+        }
+
+        val model = requestModel ?: settingsRepository.settings.first().summaryModel
+
+        val transcript = note.transcript
+        if (transcript.isNullOrBlank()) {
+            voiceNoteRepository.failVoiceNote(id, FailureReasons.TRANSCRIPT_MISSING)
+            return
+        }
+
+        try {
+            voiceNoteRepository.markProcessing(id)
+
+            val processingResult = geminiNetworkDataSource.createInteraction(
+                GeminiRequests.summary(model, transcript)
+            ).decodeOutput<SummaryResult>(json)
+
+            voiceNoteRepository.saveSummary(id, processingResult.title, processingResult.summary)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (error: NetworkError) {
+            handleFailure(
+                id,
+                requestModel = requestModel,
+                model = model,
+                settings = settingsRepository.settings.first(),
+                job = ProcessingJob.SUMMARY,
+                error = error,
+            )
         }
     }
 
@@ -102,7 +145,7 @@ class RecordingProcessor @Inject constructor(
         } catch (exception: CancellationException) {
             throw exception
         } catch (error: NetworkError) {
-            handleFailure(id, requestModel, model, settings, error)
+            handleFailure(id, requestModel, model, settings, ProcessingJob.FULL, error)
         }
     }
 
@@ -154,6 +197,7 @@ class RecordingProcessor @Inject constructor(
         requestModel: String?,
         model: String,
         settings: AppSettings,
+        job: ProcessingJob,
         error: NetworkError
     ) {
         when (error) {
@@ -161,7 +205,7 @@ class RecordingProcessor @Inject constructor(
                 voiceNoteRepository.setWaiting(id, WaitingReason.RATE_LIMITED, model)
                 processingScheduler.scheduleRetry(
                     id,
-                    ProcessingJob.FULL,
+                    job,
                     requestModel,
                     RetryPolicy.rateLimitDelay(error.retryDelay)
                 )
@@ -171,7 +215,7 @@ class RecordingProcessor @Inject constructor(
                 val failures = voiceNoteRepository.addTransientFailure(id)
                 val delay = RetryPolicy.transientDelay(settings.retryStrategy, failures)
                 if (delay != null) {
-                    processingScheduler.scheduleRetry(id, ProcessingJob.FULL, requestModel, delay)
+                    processingScheduler.scheduleRetry(id, job, requestModel, delay)
                 } else {
                     voiceNoteRepository.failVoiceNote(id, error.message ?: NETWORK_ERROR)
                 }

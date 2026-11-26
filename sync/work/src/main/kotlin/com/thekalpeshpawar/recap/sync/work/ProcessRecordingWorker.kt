@@ -14,11 +14,6 @@ class ProcessRecordingWorker @AssistedInject constructor(
     private val processor: RecordingProcessor,
 ) : CoroutineWorker(context, params) {
 
-    companion object {
-        const val KEY_RECORDING_ID = "recordingId"
-        const val KEY_REQUEST_MODEL = "requestModel"
-    }
-
     override suspend fun doWork(): Result {
         val id = inputData.getString(KEY_RECORDING_ID) ?: return Result.failure()
 

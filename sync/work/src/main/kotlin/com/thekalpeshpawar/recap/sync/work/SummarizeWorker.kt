@@ -15,6 +15,15 @@ class SummarizeWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        return Result.success()
+        val id = inputData.getString(KEY_RECORDING_ID) ?: return Result.failure()
+
+        val model = inputData.getString(KEY_REQUEST_MODEL)
+
+        try {
+            processor.summarize(id, requestModel = model)
+            return Result.success()
+        } catch (e: Exception) {
+            return Result.failure()
+        }
     }
 }

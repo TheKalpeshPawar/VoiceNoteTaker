@@ -112,8 +112,8 @@ class WorkManagerProcessingSchedulerTest {
         ): ListenableWorker {
             started += StartedWorker(
                 workerClassName = workerClassName,
-                recordingId = workerParameters.inputData.getString(ProcessRecordingWorker.KEY_RECORDING_ID),
-                requestModel = workerParameters.inputData.getString(ProcessRecordingWorker.KEY_REQUEST_MODEL),
+                recordingId = workerParameters.inputData.getString(KEY_RECORDING_ID),
+                requestModel = workerParameters.inputData.getString(KEY_REQUEST_MODEL),
             )
             return NoOpWorker(appContext, workerParameters)
         }

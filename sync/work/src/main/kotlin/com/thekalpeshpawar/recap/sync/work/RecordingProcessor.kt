@@ -119,7 +119,7 @@ class RecordingProcessor @Inject constructor(
                 GeminiRequests.summary(model, transcript)
             ).decodeOutput<SummaryResult>(json)
 
-            voiceNoteRepository.saveSummary(id, processingResult.title, processingResult.summary)
+            voiceNoteRepository.saveSummary(id, titleOrCurrent(id, processingResult.title), processingResult.summary)
         } catch (e: CancellationException) {
             throw e
         } catch (error: NetworkError) {
@@ -181,7 +181,7 @@ class RecordingProcessor @Inject constructor(
         voiceNoteRepository.saveProcessingResult(
             id,
             processingResult.transcript,
-            processingResult.title,
+            titleOrCurrent(id, processingResult.title),
             processingResult.summary.ifBlank { null }
         )
 
@@ -233,6 +233,10 @@ class RecordingProcessor @Inject constructor(
             }
         }
     }
+
+    /** [title], or the note's current title when Gemini gave none (a recording without speech). */
+    private suspend fun titleOrCurrent(id: String, title: String): String =
+        title.ifBlank { voiceNoteRepository.getVoiceNote(id)?.title.orEmpty() }
 
     private suspend fun notifyFailed(id: String) {
         val title = voiceNoteRepository.getVoiceNote(id)?.title ?: return

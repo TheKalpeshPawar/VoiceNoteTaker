@@ -220,6 +220,8 @@ class FakeProcessingScheduler : ProcessingScheduler {
         retries += Retry(id, job, requestModel, delay)
     }
 
+    override suspend fun resumeWaitingForKey() = Unit
+
     override fun cancel(id: String) = Unit
 }
 

@@ -18,5 +18,7 @@ interface ProcessingScheduler {
         delay: Duration
     )
 
+    suspend fun resumeWaitingForKey()
+
     fun cancel(id: String)
 }

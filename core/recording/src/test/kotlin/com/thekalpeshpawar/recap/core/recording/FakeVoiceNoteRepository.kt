@@ -29,6 +29,7 @@ class FakeVoiceNoteRepository : VoiceNoteRepository {
      * @property duration recorded time saved on Stop; zero until then.
      * @property waveform levels saved on Stop; empty until then.
      * @property failureReason reason saved with `FAILED`, e.g. `RECORDING_NOT_SAVED`; null otherwise.
+     * @property waitingReason why the recording waits, e.g. `NO_API_KEY`; null when it does not.
      * @property createdAt when the recording started, e.g. `2026-11-05T09:59:00Z`.
      */
     data class Row(
@@ -38,6 +39,7 @@ class FakeVoiceNoteRepository : VoiceNoteRepository {
         val duration: Duration = Duration.ZERO,
         val waveform: List<Int> = emptyList(),
         val failureReason: String? = null,
+        val waitingReason: WaitingReason? = null,
         val createdAt: Instant = Instant.fromEpochMilliseconds(0),
     )
 
@@ -93,7 +95,9 @@ class FakeVoiceNoteRepository : VoiceNoteRepository {
 
     override suspend fun markProcessing(id: String) = Unit
 
-    override suspend fun setWaiting(id: String, reason: WaitingReason, model: String?) = Unit
+    override suspend fun setWaiting(id: String, reason: WaitingReason, model: String?) {
+        rows[id]?.let { rows[id] = it.copy(waitingReason = reason) }
+    }
 
     override suspend fun addTransientFailure(id: String): Int = 0
 

@@ -459,4 +459,26 @@ class RecordingProcessorTest {
         assertTrue(notifier.ready.isEmpty())
         assertTrue(notifier.failed.isEmpty())
     }
+
+    @Test
+    fun `a recording without speech keeps its placeholder title`() = runTest {
+        network.answer = """{"transcript": "", "title": "", "summary": ""}"""
+        val repository = FakeProcessingRepository(testNote(audioPath = audioPath()))
+
+        processor(repository).process("note-1", requestModel = null)
+
+        assertEquals("Recording_2026-11-26_09:00:00", repository.row().title)
+        assertEquals(listOf("note-1" to "Recording_2026-11-26_09:00:00"), notifier.ready)
+    }
+
+    @Test
+    fun `a summary without a title keeps the current title`() = runTest {
+        network.answer = """{"title": "", "summary": "New summary."}"""
+        val repository = FakeProcessingRepository(testNote(audioPath = null, title = "Sprint review", transcript = "Spoken words"))
+
+        processor(repository).summarize("note-1", requestModel = null)
+
+        assertEquals("Sprint review", repository.row().title)
+        assertEquals("New summary.", repository.row().summary)
+    }
 }

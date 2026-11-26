@@ -14,6 +14,7 @@ import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.TestDriver
 import androidx.work.testing.WorkManagerTestInitHelper
 import com.thekalpeshpawar.recap.core.model.ProcessingJob
+import com.thekalpeshpawar.recap.core.model.WaitingReason
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
@@ -91,6 +92,23 @@ class WorkManagerProcessingSchedulerTest {
         assertEquals(1, waiting.size)
         assertTrue(waiting.single().id != first)
         assertNull(workManager.getWorkInfoById(first).get())
+    }
+
+    @Test
+    fun resumeWaitingForKeyQueuesEveryWaitingNoteWithItsOwnJob() = runTest {
+        repository.notes["full"] = waitingNote("full", ProcessingJob.FULL)
+        repository.notes["summary"] = waitingNote("summary", ProcessingJob.SUMMARY)
+        repository.notes["limited"] = waitingNote("limited", ProcessingJob.FULL, WaitingReason.RATE_LIMITED)
+
+        scheduler.resumeWaitingForKey()
+
+        assertEquals(
+            setOf("full" to ProcessingJob.FULL, "summary" to ProcessingJob.SUMMARY),
+            repository.requests.toSet()
+        )
+        assertEquals(1, workManager.getWorkInfosForUniqueWork("process-full").get().size)
+        assertEquals(1, workManager.getWorkInfosForUniqueWork("process-summary").get().size)
+        assertTrue(workManager.getWorkInfosForUniqueWork("process-limited").get().isEmpty())
     }
 
     @Test

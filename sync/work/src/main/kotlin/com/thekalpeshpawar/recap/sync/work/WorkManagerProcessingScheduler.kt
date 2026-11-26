@@ -21,7 +21,7 @@ const val KEY_REQUEST_MODEL = "requestModel"
 
 class WorkManagerProcessingScheduler @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    private val repository: VoiceNoteRepository
+    private val voiceNoteRepository: VoiceNoteRepository
 ) : ProcessingScheduler {
 
     private val workManager
@@ -32,7 +32,7 @@ class WorkManagerProcessingScheduler @Inject constructor(
         job: ProcessingJob,
         requestModel: String?
     ) {
-        repository.requestProcessing(id, job)
+        voiceNoteRepository.requestProcessing(id, job)
         workManager.enqueueUniqueWork(
             uniqueWorkName = processId(id),
             existingWorkPolicy = ExistingWorkPolicy.REPLACE,
@@ -55,6 +55,15 @@ class WorkManagerProcessingScheduler @Inject constructor(
             existingWorkPolicy = ExistingWorkPolicy.APPEND_OR_REPLACE,
             request = workRequest
         )
+    }
+
+    override suspend fun resumeWaitingForKey() {
+        val waitingIds = voiceNoteRepository.idsWaitingForKey()
+
+        waitingIds.forEach { id ->
+            val note = voiceNoteRepository.getVoiceNote(id) ?: return@forEach
+            request(id, note.processingJob ?: ProcessingJob.FULL)
+        }
     }
 
     override fun cancel(id: String) {

@@ -117,6 +117,18 @@ class RetrofitGeminiApiNetworkTest {
     }
 
     @Test
+    fun `createInteraction throws NotRetryable with 403 when the audio file was deleted`() = runTest {
+        server.enqueue(error(403, fixture("error_file_deleted.json")))
+
+        val error = assertFailsWith<NetworkError.NotRetryable> {
+            dataSource.createInteraction(GeminiTestData.fakeProcessingRequest())
+        }
+
+        assertEquals(403, error.httpCode)
+        assertTrue(error.message!!.startsWith("You do not have permission to access the File"))
+    }
+
+    @Test
     fun `createInteraction throws RateLimited naming the requested model`() = runTest {
         server.enqueue(error(429, """{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"quota"}}"""))
 

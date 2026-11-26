@@ -115,6 +115,19 @@ class FakeProcessingRepository(vararg notes: VoiceNote) : VoiceNoteRepository {
             )
         }
 
+    override suspend fun saveSummary(id: String, title: String, summary: String) = update(id) {
+        it.copy(
+            processingStatus = ProcessingStatus.READY,
+            summary = summary,
+            title = if (it.titleEditedByUser) it.title else title,
+            processingJob = null,
+            waitingReason = null,
+            waitingModel = null,
+            failureReason = null,
+            transientFailures = 0,
+        )
+    }
+
     override suspend fun failVoiceNote(recordingId: String, reason: String) = update(recordingId) {
         it.copy(processingStatus = ProcessingStatus.FAILED, failureReason = reason, processingJob = null)
     }
@@ -128,7 +141,6 @@ class FakeProcessingRepository(vararg notes: VoiceNote) : VoiceNoteRepository {
     override suspend fun updateStatus(id: String, status: ProcessingStatus) = Unit
     override suspend fun delete(id: String) = Unit
     override suspend fun requestProcessing(id: String, job: ProcessingJob) = Unit
-    override suspend fun saveSummary(id: String, title: String, summary: String) = Unit
     override suspend fun idsWaitingForKey(): List<String> = emptyList()
 }
 

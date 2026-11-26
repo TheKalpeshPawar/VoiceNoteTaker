@@ -291,4 +291,106 @@ class RecordingProcessorTest {
         assertEquals(ProcessingStatus.READY, repository.row().processingStatus)
         assertNull(repository.row().remoteFileUri)
     }
+
+    private val summaryAnswer = """{"title": "New title", "summary": "New summary."}"""
+
+    @Test
+    fun `summarize uses the default summary model and sends only the transcript`() = runTest {
+        network.answer = summaryAnswer
+        val repository = FakeProcessingRepository(
+            testNote(audioPath = null, processingModel = "recording-model", transcript = "Spoken words")
+        )
+
+        processor(repository).summarize("note-1", requestModel = null)
+
+        val request = network.requests.single()
+        assertEquals("summary-model", request.model)
+        assertTrue(network.uploads.isEmpty())
+        assertTrue(request.input.all { it.type == "text" })
+        assertTrue(request.input.single().text!!.endsWith("Spoken words"))
+    }
+
+    @Test
+    fun `summarize uses the request model when one is given`() = runTest {
+        network.answer = summaryAnswer
+        val repository = FakeProcessingRepository(testNote(audioPath = null, transcript = "Spoken words"))
+
+        processor(repository).summarize("note-1", requestModel = "request-model")
+
+        assertEquals("request-model", network.requests.single().model)
+    }
+
+    @Test
+    fun `summarize saves the summary, keeps a renamed title and the transcript`() = runTest {
+        network.answer = summaryAnswer
+        val repository = FakeProcessingRepository(
+            testNote(audioPath = null, title = "My title", titleEditedByUser = true, transcript = "Spoken words")
+        )
+
+        processor(repository).summarize("note-1", requestModel = null)
+
+        val note = repository.row()
+        assertEquals(ProcessingStatus.READY, note.processingStatus)
+        assertEquals("New summary.", note.summary)
+        assertEquals("My title", note.title)
+        assertEquals("Spoken words", note.transcript)
+    }
+
+    @Test
+    fun `summarize without a transcript fails and sends nothing`() = runTest {
+        val repository = FakeProcessingRepository(testNote(audioPath = null, transcript = ""))
+
+        processor(repository).summarize("note-1", requestModel = null)
+
+        assertEquals(ProcessingStatus.FAILED, repository.row().processingStatus)
+        assertEquals(FailureReasons.TRANSCRIPT_MISSING, repository.row().failureReason)
+        assertTrue(network.requests.isEmpty())
+    }
+
+    @Test
+    fun `summarize without a key waits with NO_API_KEY`() = runTest {
+        apiKeys.key = null
+        val repository = FakeProcessingRepository(testNote(audioPath = null, transcript = "Spoken words"))
+
+        processor(repository).summarize("note-1", requestModel = null)
+
+        assertEquals(WaitingReason.NO_API_KEY, repository.row().waitingReason)
+        assertTrue(network.requests.isEmpty())
+    }
+
+    @Test
+    fun `a rate-limited summary retries as a summary job`() = runTest {
+        network.interactionErrors += NetworkError.RateLimited(model = "summary-model", retryDelay = 37.seconds)
+        val repository = FakeProcessingRepository(testNote(audioPath = null, transcript = "Spoken words"))
+
+        processor(repository).summarize("note-1", requestModel = "request-model")
+
+        val retry = scheduler.retries.single()
+        assertEquals(ProcessingJob.SUMMARY, retry.job)
+        assertEquals("request-model", retry.requestModel)
+        assertEquals(37.seconds, retry.delay)
+    }
+
+    @Test
+    fun `a transient summary failure retries as a summary job`() = runTest {
+        network.interactionErrors += NetworkError.Retryable(httpCode = 503, message = "Unavailable")
+        val repository = FakeProcessingRepository(testNote(audioPath = null, transcript = "Spoken words"))
+
+        processor(repository).summarize("note-1", requestModel = null)
+
+        assertEquals(ProcessingJob.SUMMARY, scheduler.retries.single().job)
+    }
+
+    @Test
+    fun `a failed summary keeps the old summary`() = runTest {
+        network.interactionErrors += NetworkError.NotRetryable(httpCode = 400, reason = "INVALID_ARGUMENT", message = "Bad")
+        val repository = FakeProcessingRepository(
+            testNote(audioPath = null, transcript = "Spoken words", summary = "Old summary")
+        )
+
+        processor(repository).summarize("note-1", requestModel = null)
+
+        assertEquals(ProcessingStatus.FAILED, repository.row().processingStatus)
+        assertEquals("Old summary", repository.row().summary)
+    }
 }

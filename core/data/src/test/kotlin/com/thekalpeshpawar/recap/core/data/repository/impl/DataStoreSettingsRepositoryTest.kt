@@ -6,6 +6,7 @@ import com.thekalpeshpawar.recap.core.data.repository.FakeDataStore
 import com.thekalpeshpawar.recap.core.datastore.RecapPreferences
 import com.thekalpeshpawar.recap.core.datastore.copy
 import com.thekalpeshpawar.recap.core.model.AppSettings
+import com.thekalpeshpawar.recap.core.model.RetryStrategy
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -21,7 +22,11 @@ class DataStoreSettingsRepositoryTest {
     @Test
     fun `fresh store reads both default models`() = runTest {
         assertEquals(
-            AppSettings(transcriptionModel = DefaultModels.TRANSCRIPTION, summaryModel = DefaultModels.SUMMARY),
+            AppSettings(
+                transcriptionModel = DefaultModels.TRANSCRIPTION,
+                summaryModel = DefaultModels.SUMMARY,
+                retryStrategy = RetryStrategy.EXPONENTIAL
+            ),
             repository.settings.first(),
         )
     }
@@ -32,7 +37,11 @@ class DataStoreSettingsRepositoryTest {
         repository.setSummaryModel("gemini-custom-model")
 
         assertEquals(
-            AppSettings(transcriptionModel = "gemini-3.5-flash", summaryModel = "gemini-custom-model"),
+            AppSettings(
+                transcriptionModel = "gemini-3.5-flash",
+                summaryModel = "gemini-custom-model",
+                retryStrategy = RetryStrategy.EXPONENTIAL
+            ),
             repository.settings.first(),
         )
     }
@@ -64,5 +73,27 @@ class DataStoreSettingsRepositoryTest {
         val stored = dataStore.data.first()
         assertContentEquals(ciphertext, stored.apiKeyCiphertext.toByteArray())
         assertContentEquals(iv, stored.apiKeyIv.toByteArray())
+    }
+
+    @Test
+    fun `setting a retry strategy keeps it`() = runTest {
+
+        // WHEN
+        repository.setRetryStrategy(RetryStrategy.FIXED)
+
+        // THEN
+        assertEquals(RetryStrategy.FIXED, repository.settings.first().retryStrategy)
+    }
+
+    @Test
+    fun `retry strategy can be changed`() = runTest {
+
+        // WHEN
+        repository.setRetryStrategy(RetryStrategy.EXPONENTIAL)
+
+        repository.setRetryStrategy(RetryStrategy.LINEAR)
+
+        // THEN
+        assertEquals(RetryStrategy.LINEAR, repository.settings.first().retryStrategy)
     }
 }

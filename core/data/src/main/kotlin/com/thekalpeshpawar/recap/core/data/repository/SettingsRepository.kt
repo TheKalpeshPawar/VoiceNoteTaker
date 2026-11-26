@@ -1,6 +1,7 @@
 package com.thekalpeshpawar.recap.core.data.repository
 
 import com.thekalpeshpawar.recap.core.model.AppSettings
+import com.thekalpeshpawar.recap.core.model.RetryStrategy
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -16,4 +17,6 @@ interface SettingsRepository {
 
     /** Saves [model] as the default summary model. */
     suspend fun setSummaryModel(model: String)
+
+    suspend fun setRetryStrategy(strategy: RetryStrategy)
 }

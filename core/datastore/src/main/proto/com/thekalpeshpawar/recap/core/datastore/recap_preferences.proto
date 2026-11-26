@@ -12,4 +12,14 @@ message RecapPreferences {
   bytes api_key_ciphertext = 3;
   /* GCM initialisation vector used to encrypt the API key; empty when no key is stored. */
   bytes api_key_iv = 4;
+
+  enum RetryStrategyProto {
+    RETRY_STRATEGY_UNSPECIFIED = 0;
+    RETRY_STRATEGY_OFF = 1;
+    RETRY_STRATEGY_FIXED = 2;
+    RETRY_STRATEGY_LINEAR = 3;
+    RETRY_STRATEGY_EXPONENTIAL = 4;
+  }
+
+  RetryStrategyProto retry_strategy = 5;
 }

@@ -7,9 +7,11 @@ import com.thekalpeshpawar.recap.core.database.model.VoiceNoteEntity
 import com.thekalpeshpawar.recap.core.database.model.asExternalModel
 import com.thekalpeshpawar.recap.core.model.ActionItemStatus
 import com.thekalpeshpawar.recap.core.model.FailureReasons
+import com.thekalpeshpawar.recap.core.model.ProcessingJob
 import com.thekalpeshpawar.recap.core.model.ProcessingStatus
 import com.thekalpeshpawar.recap.core.model.VoiceNote
 import com.thekalpeshpawar.recap.core.model.VoiceNoteCard
+import com.thekalpeshpawar.recap.core.model.WaitingReason
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -127,4 +129,44 @@ class OfflineVoiceNoteRepositoryImpl @Inject constructor(
     override suspend fun delete(id: String) {
         voiceNoteDao.deleteVoiceNote(id)
     }
+
+    override suspend fun getVoiceNote(id: String): VoiceNote? =
+        voiceNoteDao.getVoiceNote(id)?.asExternalModel()
+
+    override suspend fun requestProcessing(id: String, job: ProcessingJob) {
+        voiceNoteDao.requestProcessing(id, job, now())
+    }
+
+    override suspend fun markProcessing(id: String) {
+        voiceNoteDao.markProcessing(id, now())
+    }
+
+    override suspend fun setWaiting(id: String, reason: WaitingReason, model: String?) {
+        voiceNoteDao.setWaiting(id, reason, model, now())
+    }
+
+    override suspend fun addTransientFailure(id: String): Int {
+        voiceNoteDao.incrementTransientFailures(id, now())
+        return voiceNoteDao.getVoiceNote(id)?.transientFailures ?: 0
+    }
+
+    override suspend fun saveUpload(id: String, uri: String, expiresAt: Instant) {
+        voiceNoteDao.saveUpload(id, uri, expiresAt.toEpochMilliseconds(), now())
+    }
+
+    override suspend fun clearUpload(id: String) {
+        voiceNoteDao.clearUpload(id, now())
+    }
+
+    override suspend fun saveProcessingResult(id: String, transcript: String, title: String, summary: String?) {
+        voiceNoteDao.saveProcessingResult(id, transcript, title, summary, now())
+    }
+
+    override suspend fun saveSummary(id: String, title: String, summary: String) {
+        voiceNoteDao.saveSummary(id, title, summary, now())
+    }
+
+    override suspend fun idsWaitingForKey(): List<String> = voiceNoteDao.idsWaitingForKey()
+
+    private fun now(): Long = clock.now().toEpochMilliseconds()
 }

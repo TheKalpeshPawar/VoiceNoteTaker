@@ -2,9 +2,11 @@ package com.thekalpeshpawar.recap.core.recording
 
 import com.thekalpeshpawar.recap.core.data.repository.VoiceNoteRepository
 import com.thekalpeshpawar.recap.core.model.FailureReasons
+import com.thekalpeshpawar.recap.core.model.ProcessingJob
 import com.thekalpeshpawar.recap.core.model.ProcessingStatus
 import com.thekalpeshpawar.recap.core.model.VoiceNote
 import com.thekalpeshpawar.recap.core.model.VoiceNoteCard
+import com.thekalpeshpawar.recap.core.model.WaitingReason
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlin.time.Duration
@@ -84,4 +86,24 @@ class FakeVoiceNoteRepository : VoiceNoteRepository {
     override suspend fun renameVoiceNote(id: String, title: String) = Unit
 
     override suspend fun updateStatus(id: String, status: ProcessingStatus) = Unit
+
+    override suspend fun getVoiceNote(id: String): VoiceNote? = null
+
+    override suspend fun requestProcessing(id: String, job: ProcessingJob) = Unit
+
+    override suspend fun markProcessing(id: String) = Unit
+
+    override suspend fun setWaiting(id: String, reason: WaitingReason, model: String?) = Unit
+
+    override suspend fun addTransientFailure(id: String): Int = 0
+
+    override suspend fun saveUpload(id: String, uri: String, expiresAt: Instant) = Unit
+
+    override suspend fun clearUpload(id: String) = Unit
+
+    override suspend fun saveProcessingResult(id: String, transcript: String, title: String, summary: String?) = Unit
+
+    override suspend fun saveSummary(id: String, title: String, summary: String) = Unit
+
+    override suspend fun idsWaitingForKey(): List<String> = emptyList()
 }

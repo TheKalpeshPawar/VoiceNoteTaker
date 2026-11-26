@@ -15,6 +15,7 @@ import com.thekalpeshpawar.recap.core.network.gemini.GeminiRequests
 import com.thekalpeshpawar.recap.core.network.gemini.ProcessingResult
 import com.thekalpeshpawar.recap.core.network.gemini.SummaryResult
 import com.thekalpeshpawar.recap.core.network.gemini.decodeOutput
+import com.thekalpeshpawar.recap.core.notifications.ProcessingNotifier
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -31,6 +32,7 @@ class RecordingProcessor @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val geminiNetworkDataSource: GeminiNetworkDataSource,
     private val processingScheduler: ProcessingScheduler,
+    private val processingNotifier: ProcessingNotifier,
     private val json: Json,
     private val clock: Clock,
 ) {
@@ -183,6 +185,9 @@ class RecordingProcessor @Inject constructor(
             processingResult.summary.ifBlank { null }
         )
 
+        val savedTitle = voiceNoteRepository.getVoiceNote(id)?.title ?: processingResult.title
+        processingNotifier.notesReady(id, savedTitle)
+
         try {
             geminiNetworkDataSource.deleteFile(uploadedAudioUri)
         } catch (exception: CancellationException) {
@@ -218,12 +223,20 @@ class RecordingProcessor @Inject constructor(
                     processingScheduler.scheduleRetry(id, job, requestModel, delay)
                 } else {
                     voiceNoteRepository.failVoiceNote(id, error.message ?: NETWORK_ERROR)
+                    notifyFailed(id)
                 }
             }
 
-            is NetworkError.NotRetryable ->
+            is NetworkError.NotRetryable -> {
                 voiceNoteRepository.failVoiceNote(id, error.reason ?: error.message ?: API_ERROR)
+                notifyFailed(id)
+            }
         }
+    }
+
+    private suspend fun notifyFailed(id: String) {
+        val title = voiceNoteRepository.getVoiceNote(id)?.title ?: return
+        processingNotifier.processingFailed(id, title)
     }
 
     private companion object {

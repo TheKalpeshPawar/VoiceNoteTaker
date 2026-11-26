@@ -21,6 +21,7 @@ import com.thekalpeshpawar.recap.core.network.model.interaction.Content
 import com.thekalpeshpawar.recap.core.network.model.interaction.InteractionRequest
 import com.thekalpeshpawar.recap.core.network.model.interaction.InteractionResponse
 import com.thekalpeshpawar.recap.core.network.model.interaction.Step
+import com.thekalpeshpawar.recap.core.notifications.ProcessingNotifier
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
@@ -225,4 +226,19 @@ class FakeProcessingScheduler : ProcessingScheduler {
 /** Clock that always returns [now]. */
 class FixedClock(private val now: Instant) : kotlin.time.Clock {
     override fun now(): Instant = now
+}
+
+/** [ProcessingNotifier] that records the notifications it is asked to post. */
+class FakeProcessingNotifier : ProcessingNotifier {
+
+    val ready = mutableListOf<Pair<String, String>>()
+    val failed = mutableListOf<Pair<String, String>>()
+
+    override fun notesReady(recordingId: String, title: String) {
+        ready += recordingId to title
+    }
+
+    override fun processingFailed(recordingId: String, title: String) {
+        failed += recordingId to title
+    }
 }

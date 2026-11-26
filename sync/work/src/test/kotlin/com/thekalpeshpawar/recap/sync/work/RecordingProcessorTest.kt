@@ -31,6 +31,7 @@ class RecordingProcessorTest {
     private val settings = FakeSettingsRepository()
     private val network = FakeProcessingNetwork()
     private val scheduler = FakeProcessingScheduler()
+    private val notifier = FakeProcessingNotifier()
 
     private fun audioPath(): String = folder.newFile("note.m4a").apply { writeBytes(ByteArray(16)) }.path
 
@@ -40,6 +41,7 @@ class RecordingProcessorTest {
         settingsRepository = settings,
         geminiNetworkDataSource = network,
         processingScheduler = scheduler,
+        processingNotifier = notifier,
         json = NetworkModule.provideJson(),
         clock = FixedClock(now),
     )
@@ -392,5 +394,69 @@ class RecordingProcessorTest {
 
         assertEquals(ProcessingStatus.FAILED, repository.row().processingStatus)
         assertEquals("Old summary", repository.row().summary)
+    }
+
+    @Test
+    fun `success posts notes ready once with the saved title`() = runTest {
+        val repository = FakeProcessingRepository(
+            testNote(audioPath = audioPath(), title = "My title", titleEditedByUser = true)
+        )
+
+        processor(repository).process("note-1", requestModel = null)
+
+        assertEquals(listOf("note-1" to "My title"), notifier.ready)
+        assertTrue(notifier.failed.isEmpty())
+    }
+
+    @Test
+    fun `a regenerated summary posts nothing`() = runTest {
+        network.answer = summaryAnswer
+        val repository = FakeProcessingRepository(testNote(audioPath = null, transcript = "Spoken words"))
+
+        processor(repository).summarize("note-1", requestModel = null)
+
+        assertTrue(notifier.ready.isEmpty())
+        assertTrue(notifier.failed.isEmpty())
+    }
+
+    @Test
+    fun `a permanent failure posts processing failed`() = runTest {
+        network.interactionErrors += NetworkError.NotRetryable(httpCode = 400, reason = "INVALID_ARGUMENT", message = "Bad")
+        val repository = FakeProcessingRepository(testNote(audioPath = audioPath()))
+
+        processor(repository).process("note-1", requestModel = null)
+
+        assertEquals(listOf("note-1" to "Recording_2026-11-26_09:00:00"), notifier.failed)
+        assertTrue(notifier.ready.isEmpty())
+    }
+
+    @Test
+    fun `the fifth transient failure posts processing failed`() = runTest {
+        network.interactionErrors += NetworkError.Retryable(httpCode = 503, message = "Unavailable")
+        val repository = FakeProcessingRepository(testNote(audioPath = audioPath(), transientFailures = 4))
+
+        processor(repository).process("note-1", requestModel = null)
+
+        assertEquals(1, notifier.failed.size)
+    }
+
+    @Test
+    fun `a retry, a rate limit, a missing key and missing audio post nothing`() = runTest {
+        val path = audioPath()
+
+        network.interactionErrors += NetworkError.Retryable(httpCode = 503, message = "Unavailable")
+        processor(FakeProcessingRepository(testNote(audioPath = path))).process("note-1", requestModel = null)
+
+        network.interactionErrors += NetworkError.RateLimited(model = "default-model", retryDelay = null)
+        processor(FakeProcessingRepository(testNote(audioPath = path))).process("note-1", requestModel = null)
+
+        processor(FakeProcessingRepository(testNote(audioPath = folder.root.path + "/missing.m4a")))
+            .process("note-1", requestModel = null)
+
+        apiKeys.key = null
+        processor(FakeProcessingRepository(testNote(audioPath = path))).process("note-1", requestModel = null)
+
+        assertTrue(notifier.ready.isEmpty())
+        assertTrue(notifier.failed.isEmpty())
     }
 }

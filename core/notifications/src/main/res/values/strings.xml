@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="core_notifications_recording_channel_name">Voice Recording</string>
+    <string name="core_notifications_voice_note_processing_channel_name">Voice Note Processing</string>
 
     <string name="core_notifications_recording_title">Recording</string>
     <string name="core_notifications_paused_title">Paused</string>
@@ -8,4 +9,7 @@
     <string name="core_notifications_action_resume">Resume</string>
     <string name="core_notifications_action_stop">Stop</string>
     <string name="core_notifications_saved_at_limit">Recording saved at the 10-minute limit</string>
+
+    <string name="core_notifications_notes_ready">Notes ready</string>
+    <string name="core_notifications_processing_failed">Processing failed</string>
 </resources>

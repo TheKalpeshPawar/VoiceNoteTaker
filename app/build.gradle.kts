@@ -45,10 +45,13 @@ dependencies {
     implementation(projects.core.recording)
     implementation(projects.core.common)
     implementation(projects.core.data)
+    implementation(projects.sync.work)
 
     implementation(projects.feature.voicenotes.api)
     implementation(projects.feature.voicenotes.impl)
 
+    implementation(libs.androidx.work.ktx)
+    implementation(libs.hilt.ext.work)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)

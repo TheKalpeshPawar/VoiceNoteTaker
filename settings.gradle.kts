@@ -37,6 +37,7 @@ include(":core:datastore")
 include(":core:testing")
 include(":core:recording")
 include(":core:notifications")
+include(":core:playback")
 
 include(":sync:work")
 

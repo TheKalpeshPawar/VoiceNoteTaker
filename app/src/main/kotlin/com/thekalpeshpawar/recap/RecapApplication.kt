@@ -1,8 +1,11 @@
 package com.thekalpeshpawar.recap
 
 import android.app.Application
+import androidx.hilt.work.HiltWorkerFactory
+import androidx.work.Configuration
 import com.thekalpeshpawar.recap.core.common.dispatchers.di.ApplicationScope
 import com.thekalpeshpawar.recap.core.data.repository.ApiKeyRepository
+import com.thekalpeshpawar.recap.core.data.utils.ProcessingScheduler
 import com.thekalpeshpawar.recap.core.model.ApiKeyState
 import com.thekalpeshpawar.recap.core.recording.RecordingRecovery
 import dagger.hilt.android.HiltAndroidApp
@@ -13,7 +16,10 @@ import javax.inject.Inject
 import kotlin.time.Clock
 
 @HiltAndroidApp
-class RecapApplication : Application() {
+class RecapApplication : Application(), Configuration.Provider {
+
+    @Inject
+    lateinit var workerFactory: HiltWorkerFactory
 
     @Inject
     lateinit var recordingRecovery: RecordingRecovery
@@ -27,6 +33,9 @@ class RecapApplication : Application() {
 
     @Inject
     lateinit var apiKeyRepository: ApiKeyRepository
+
+    @Inject
+    lateinit var processingScheduler: ProcessingScheduler
 
     override fun onCreate() {
         super.onCreate()
@@ -42,7 +51,11 @@ class RecapApplication : Application() {
                 if (apiKeyRepository.keyState.first() == ApiKeyState.Absent) {
                     apiKeyRepository.saveKey(BuildConfig.GEMINI_API_KEY)
                 }
+                processingScheduler.resumeWaitingForKey()
             }
         }
     }
+
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
 }

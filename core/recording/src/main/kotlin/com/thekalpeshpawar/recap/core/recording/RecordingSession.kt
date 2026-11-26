@@ -1,8 +1,12 @@
 package com.thekalpeshpawar.recap.core.recording
 
 import com.thekalpeshpawar.recap.core.common.dispatchers.di.ApplicationScope
+import com.thekalpeshpawar.recap.core.data.repository.ApiKeyRepository
 import com.thekalpeshpawar.recap.core.data.repository.VoiceNoteRepository
+import com.thekalpeshpawar.recap.core.data.utils.ProcessingScheduler
 import com.thekalpeshpawar.recap.core.model.FailureReasons
+import com.thekalpeshpawar.recap.core.model.ProcessingJob
+import com.thekalpeshpawar.recap.core.model.WaitingReason
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -31,6 +35,8 @@ class RecordingSession @Inject constructor(
     private val audioRecorder: AudioRecorder,
     private val recordingFiles: RecordingFiles,
     private val voiceNoteRepository: VoiceNoteRepository,
+    private val apiKeyRepository: ApiKeyRepository,
+    private val processingScheduler: ProcessingScheduler,
     timeSource: TimeSource.WithComparableMarks,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) {
@@ -215,11 +221,26 @@ class RecordingSession @Inject constructor(
             return
         }
 
+        startNotesProcessing(id = currentId)
+
         _state.value = RecorderState.Idle
         if (atLimit) {
             _outcomes.emit(RecordingOutcome.SAVED_AT_LIMIT)
         } else {
             _outcomes.emit(RecordingOutcome.SAVED)
+        }
+    }
+
+    private suspend fun startNotesProcessing(id: String) {
+        try {
+            if (apiKeyRepository.currentKey() == null) {
+                voiceNoteRepository.setWaiting(id, WaitingReason.NO_API_KEY, null)
+            } else {
+                processingScheduler.request(id, ProcessingJob.FULL)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
         }
     }
 }

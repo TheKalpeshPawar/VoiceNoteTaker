@@ -9,4 +9,5 @@ package com.thekalpeshpawar.recap.core.model
 data class AppSettings(
     val transcriptionModel: String,
     val summaryModel: String,
+    val retryStrategy: RetryStrategy = RetryStrategy.EXPONENTIAL
 )

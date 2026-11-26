@@ -1,7 +1,9 @@
 package com.thekalpeshpawar.recap.core.recording
 
 import com.thekalpeshpawar.recap.core.model.FailureReasons
+import com.thekalpeshpawar.recap.core.model.ProcessingJob
 import com.thekalpeshpawar.recap.core.model.ProcessingStatus
+import com.thekalpeshpawar.recap.core.model.WaitingReason
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -27,6 +29,8 @@ class RecordingSessionTest {
 
     private val recorder = FakeAudioRecorder()
     private val repository = FakeVoiceNoteRepository()
+    private val apiKeys = FakeApiKeyRepository()
+    private val scheduler = FakeProcessingScheduler()
     private val testOutcomes = mutableListOf<RecordingOutcome>()
 
 
@@ -250,6 +254,51 @@ class RecordingSessionTest {
     }
 
     /** Files left in the recordings folder. */
+    @Test
+    fun `a saved recording is queued for processing`() = runTest {
+        val session = newSession()
+
+        session.start(processingModel = null)
+        advanceTimeBy(2.seconds)
+        session.stop()
+
+        val id = repository.rows.keys.single()
+        assertEquals(listOf(id to ProcessingJob.FULL), scheduler.requests)
+        assertEquals(ProcessingStatus.PENDING, repository.rows.getValue(id).status)
+        assertEquals(listOf(RecordingOutcome.SAVED), testOutcomes)
+    }
+
+    @Test
+    fun `without a key a saved recording waits for one and nothing is queued`() = runTest {
+        apiKeys.key = null
+        val session = newSession()
+
+        session.start(processingModel = null)
+        advanceTimeBy(2.seconds)
+        session.stop()
+
+        assertEquals(WaitingReason.NO_API_KEY, repository.rows.values.single().waitingReason)
+        assertTrue(scheduler.requests.isEmpty())
+        assertEquals(listOf(RecordingOutcome.SAVED), testOutcomes)
+    }
+
+    @Test
+    fun `a discarded or failed recording is not queued`() = runTest {
+        recorder.stopError = RuntimeException("stop failed")
+        val tooShort = newSession()
+        tooShort.start(processingModel = null)
+        tooShort.stop()
+
+        recorder.stopError = null
+        repository.finishError = IllegalStateException("database unavailable")
+        val notSaved = newSession()
+        notSaved.start(processingModel = null)
+        advanceTimeBy(2.seconds)
+        notSaved.stop()
+
+        assertTrue(scheduler.requests.isEmpty())
+    }
+
     private fun recordingFiles(): List<File> =
         File(tempFolder.root, "recordings").listFiles()?.toList().orEmpty()
 
@@ -259,6 +308,8 @@ class RecordingSessionTest {
             audioRecorder = recorder,
             recordingFiles = RecordingFiles(tempFolder.root),
             voiceNoteRepository = repository,
+            apiKeyRepository = apiKeys,
+            processingScheduler = scheduler,
             timeSource = testScheduler.timeSource,
             scope = backgroundScope,
         )

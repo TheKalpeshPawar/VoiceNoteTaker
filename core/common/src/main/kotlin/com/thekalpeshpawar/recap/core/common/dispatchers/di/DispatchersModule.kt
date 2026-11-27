@@ -12,7 +12,6 @@ import kotlinx.coroutines.Dispatchers
 @Module
 @InstallIn(SingletonComponent::class)
 object DispatchersModule {
-
     @Provides
     @Dispatcher(RecapDispatchers.IO)
     fun provideIODispatcher(): CoroutineDispatcher = Dispatchers.IO
@@ -21,4 +20,7 @@ object DispatchersModule {
     @Dispatcher(RecapDispatchers.Default)
     fun provideDefaultDispatcher(): CoroutineDispatcher = Dispatchers.Default
 
+    @Provides
+    @Dispatcher(RecapDispatchers.Main)
+    fun provideMainDispatcher(): CoroutineDispatcher = Dispatchers.Main
 }

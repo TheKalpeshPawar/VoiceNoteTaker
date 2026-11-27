@@ -1,48 +1,18 @@
 package com.thekalpeshpawar.recap.core.recording
 
-import android.content.Context
-import androidx.core.content.ContextCompat
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.StateFlow
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class RecordingController @Inject constructor(
-    @param:ApplicationContext private val context: Context,
-    session: RecordingSession
-) {
+/** Starts, pauses, resumes and stops recordings; screens talk to the recorder only through this. */
+interface RecordingController {
+    /** Current recorder state, e.g. `RecorderState.Recording(recordingId, 12.seconds, 37)`. */
+    val state: StateFlow<RecorderState>
 
-    val state: StateFlow<RecorderState> = session.state
+    /** Starts a recording processed with [processingModel], or the default model when null. */
+    fun start(processingModel: String?)
 
-    fun start(processingModel: String?) {
-        val intent = RecordingService.intent(
-            context,
-            RecordingService.ACTION_START
-        ).apply {
-            putExtra(
-                RecordingService.EXTRA_PROCESSING_MODEL, processingModel
-            )
-        }
+    /** Pauses a running recording or resumes a paused one. */
+    fun pauseResume()
 
-        ContextCompat.startForegroundService(context, intent)
-    }
-
-    fun pauseResume() {
-        val intent = RecordingService.intent(
-            context,
-            RecordingService.ACTION_PAUSE_RESUME
-        )
-
-        context.startService(intent)
-    }
-
-    fun stop() {
-        val intent = RecordingService.intent(
-            context,
-            RecordingService.ACTION_STOP
-        )
-
-        context.startService(intent)
-    }
+    /** Stops and saves the current recording. */
+    fun stop()
 }

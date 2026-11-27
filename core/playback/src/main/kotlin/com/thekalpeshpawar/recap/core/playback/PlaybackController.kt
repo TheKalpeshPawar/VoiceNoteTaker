@@ -24,8 +24,7 @@ class PlaybackController @Inject constructor(
     private val player: AudioPlayer,
     @param:Dispatcher(RecapDispatchers.Main)
     private val mainDispatcher: CoroutineDispatcher
-){
-
+) {
     private val scope = CoroutineScope(SupervisorJob() + mainDispatcher)
 
     private val _state = MutableStateFlow(PlaybackState())
@@ -35,16 +34,14 @@ class PlaybackController @Inject constructor(
     private var ticker: Job? = null
 
     companion object {
-
         val TICK_INTERVAL = 200.milliseconds
-
     }
 
     init {
-        player.listener = object: AudioPlayer.Listener {
+        player.listener = object : AudioPlayer.Listener {
             override fun onPlayingChanged(isPlaying: Boolean) {
                 _state.update { it.copy(isPlaying = isPlaying) }
-                if(isPlaying) startTicker()
+                if (isPlaying) startTicker()
                 else stopTicker()
             }
 
@@ -59,14 +56,13 @@ class PlaybackController @Inject constructor(
         }
     }
 
-    fun play(recordingId: String, audioPath: String): Boolean {
-
+    fun playResume(recordingId: String, audioPath: String): Boolean {
         val file = File(audioPath)
 
-        if(!file.isFile) return false
-        if(state.value.recordingId == recordingId) {
-            when(state.value.isPlaying) {
-                true -> {return true}
+        if (!file.isFile) return false
+        if (_state.value.recordingId == recordingId) {
+            when (_state.value.isPlaying) {
+                true -> return true
                 false -> {
                     player.resume()
                     return true
@@ -78,7 +74,6 @@ class PlaybackController @Inject constructor(
             player.play(file)
             return true
         }
-
     }
 
     fun pause() {
@@ -91,8 +86,7 @@ class PlaybackController @Inject constructor(
     }
 
     fun seekTo(position: Duration) {
-
-        if(_state.value.recordingId == null) return
+        if (_state.value.recordingId == null) return
 
         player.seekTo(position.inWholeMilliseconds)
 
@@ -111,11 +105,10 @@ class PlaybackController @Inject constructor(
     }
 
     private fun startTicker() {
-
         ticker?.cancel()
 
         ticker = scope.launch {
-            while(isActive){
+            while (isActive) {
                 _state.update {
                     it.copy(
                         position = player.positionMs().milliseconds,
@@ -125,12 +118,10 @@ class PlaybackController @Inject constructor(
                 delay(TICK_INTERVAL)
             }
         }
-
     }
 
     private fun stopTicker() {
         ticker?.cancel()
         ticker = null
     }
-
 }

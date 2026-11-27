@@ -76,7 +76,7 @@ internal fun VoiceNotesScreen(
                     }
                 }
 
-                VoiceNotesIntent.StopRecording -> viewModel.onIntent(intent)
+                else -> viewModel.onIntent(intent)
             }
         },
         modifier = modifier,
@@ -128,6 +128,39 @@ internal fun VoiceNotesContent(
                 ) {
                     Text(text = stringResource(R.string.feature_voicenotes_impl_stop))
                 }
+            }
+
+            state.latestRecording?.let { latest ->
+                val playback = state.playbackState
+                val isLatestLoaded = playback.recordingId == latest.recordingId
+                val isPlaying = playback.isPlaying && isLatestLoaded
+
+                Button(
+                    onClick = {
+                        onIntent(
+                            if (isPlaying) VoiceNotesIntent.PausePlayback else VoiceNotesIntent.PlayLatest,
+                        )
+                    },
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (isPlaying) {
+                                R.string.feature_voicenotes_impl_pause
+                            } else {
+                                R.string.feature_voicenotes_impl_play_latest
+                            },
+                        ),
+                    )
+                }
+
+                Text(
+                    text = stringResource(
+                        R.string.feature_voicenotes_impl_playback_time,
+                        (if (isLatestLoaded) playback.position else Duration.ZERO).toTimerText(),
+                        (playback.duration.takeIf { isLatestLoaded } ?: latest.duration).toTimerText(),
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
 
             if (microphoneDenied) {

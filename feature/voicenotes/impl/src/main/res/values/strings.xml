@@ -11,5 +11,8 @@
     <string name="feature_voicenotes_impl_failed_too_short">The recording was too short and was not saved.</string>
     <string name="feature_voicenotes_impl_record">Record</string>
     <string name="feature_voicenotes_impl_stop">Stop</string>
+    <string name="feature_voicenotes_impl_play_latest">Play latest</string>
+    <string name="feature_voicenotes_impl_pause">Pause</string>
+    <string name="feature_voicenotes_impl_playback_time">%1$s / %2$s</string>
 
 </resources>

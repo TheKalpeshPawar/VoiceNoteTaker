@@ -12,8 +12,10 @@ dependencies {
     implementation(projects.core.recording)
     implementation(projects.core.playback)
     implementation(projects.core.data)
+    implementation(projects.core.common)
 
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.material.iconsExtended)
 
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.kotlin.test)

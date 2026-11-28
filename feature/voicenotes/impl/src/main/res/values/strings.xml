@@ -1,18 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <string name="feature_voicenotes_impl_ready">Ready to record</string>
-    <string name="feature_voicenotes_impl_recording">Recording %1$s · level %2$d</string>
-    <string name="feature_voicenotes_impl_paused">Paused %1$s</string>
+    <string name="feature_voicenotes_impl_app_name">Recap</string>
+    <string name="feature_voicenotes_impl_settings">Settings</string>
+    <string name="feature_voicenotes_impl_tab_voice_notes">Voice notes</string>
+    <string name="feature_voicenotes_impl_tab_todo">To-do</string>
+    <string name="feature_voicenotes_impl_today">Today</string>
+    <string name="feature_voicenotes_impl_yesterday">Yesterday</string>
+    <string name="feature_voicenotes_impl_time_and_duration">%1$s · %2$s</string>
+    <string name="feature_voicenotes_impl_chip_no_api_key">No API key</string>
+    <string name="feature_voicenotes_impl_chip_waiting_for_network">Waiting for network</string>
+    <string name="feature_voicenotes_impl_play">Play</string>
+    <string name="feature_voicenotes_impl_pause">Pause</string>
+    <string name="feature_voicenotes_impl_read_note">Read transcription &amp; summary</string>
+    <string name="feature_voicenotes_impl_audio_missing">This audio no longer exists. Your notes are safe.</string>
+    <string name="feature_voicenotes_impl_empty">Your recordings and notes will appear here</string>
+    <string name="feature_voicenotes_impl_empty_hint">Tap Record to make your first note.</string>
+    <string name="feature_voicenotes_impl_todo_empty">Tasks appear here when you generate action items on a note.</string>
+    <string name="feature_voicenotes_impl_note_deleted">Note deleted</string>
+    <string name="feature_voicenotes_impl_undo">Undo</string>
+    <string name="feature_voicenotes_impl_play_failed">Couldn\'t play this recording.</string>
+    <string name="feature_voicenotes_impl_delete">Delete</string>
+    <string name="feature_voicenotes_impl_record">Record</string>
+    <string name="feature_voicenotes_impl_recording_label">Recording</string>
+    <string name="feature_voicenotes_impl_paused_label">Paused</string>
+    <string name="feature_voicenotes_impl_resume">Resume</string>
+    <string name="feature_voicenotes_impl_stop">Stop</string>
     <string name="feature_voicenotes_impl_saving">Saving…</string>
     <string name="feature_voicenotes_impl_microphone_denied">Recap needs the microphone to record.</string>
+    <string name="feature_voicenotes_impl_open_settings">Open settings</string>
     <string name="feature_voicenotes_impl_failed_microphone_busy">The microphone is in use by another app.</string>
     <string name="feature_voicenotes_impl_failed_storage_full">Not enough storage to record.</string>
     <string name="feature_voicenotes_impl_failed_too_short">The recording was too short and was not saved.</string>
-    <string name="feature_voicenotes_impl_record">Record</string>
-    <string name="feature_voicenotes_impl_stop">Stop</string>
-    <string name="feature_voicenotes_impl_play_latest">Play latest</string>
-    <string name="feature_voicenotes_impl_pause">Pause</string>
-    <string name="feature_voicenotes_impl_playback_time">%1$s / %2$s</string>
-
+    <string name="feature_voicenotes_impl_choose_model">Model for the next recording</string>
+    <string name="feature_voicenotes_impl_model_note">Used for the next recording only</string>
+    <string name="feature_voicenotes_impl_default">Default</string>
+    <string name="feature_voicenotes_impl_custom_model">Custom model ID</string>
+    <string name="feature_voicenotes_impl_use_model">Use</string>
 </resources>

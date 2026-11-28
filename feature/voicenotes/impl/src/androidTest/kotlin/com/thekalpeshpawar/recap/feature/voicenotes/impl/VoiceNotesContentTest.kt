@@ -2,17 +2,15 @@ package com.thekalpeshpawar.recap.feature.voicenotes.impl
 
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
 import com.thekalpeshpawar.recap.core.designsystem.theme.RecapTheme
+import com.thekalpeshpawar.recap.core.model.AudioState
 import com.thekalpeshpawar.recap.core.model.ProcessingStatus
 import com.thekalpeshpawar.recap.core.model.VoiceNoteCard
-import com.thekalpeshpawar.recap.core.playback.PlaybackState
-import com.thekalpeshpawar.recap.core.recording.RecorderFailure
 import com.thekalpeshpawar.recap.core.recording.RecorderState
 import org.junit.Rule
 import org.junit.Test
@@ -21,164 +19,105 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 class VoiceNotesContentTest {
+
     @get:Rule
     val composeRule = createComposeRule()
 
     private val sentIntents = mutableListOf<VoiceNotesIntent>()
 
-    private val latestRecording = VoiceNoteCard(
-        recordingId = "latest",
-        title = "Recording_2026-11-27_10:00:00",
-        createdAt = Instant.parse("2026-11-27T10:00:00Z"),
-        duration = 12.seconds,
-        waveform = emptyList(),
-        audioPath = "/data/latest.m4a",
-        processingStatus = ProcessingStatus.READY,
-        waitingReason = null,
-    )
-
     private fun string(@StringRes id: Int, vararg args: Any): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *args)
 
-    private fun setContent(recorder: RecorderState, microphoneDenied: Boolean = false) {
-        setContent(VoiceNotesState(recorder = recorder), microphoneDenied)
-    }
+    private val card = VoiceNoteCard(
+        recordingId = "a",
+        title = "Sprint planning sync",
+        createdAt = Instant.parse("2026-11-28T05:12:00Z"),
+        duration = 494.seconds,
+        waveform = List(64) { 50 },
+        audioPath = "/data/a.m4a",
+        processingStatus = ProcessingStatus.PENDING,
+        waitingReason = null,
+    )
 
-    private fun setContent(state: VoiceNotesState, microphoneDenied: Boolean = false) {
+    private fun loaded(chip: CardChip = CardChip.None, audioState: AudioState = AudioState.Available) =
+        VoiceNotesState(
+            isLoading = false,
+            groups = listOf(VoiceNoteGroup(DateHeader.Today, listOf(VoiceNoteItem(card, chip, audioState)))),
+            recordModel = "gemini-3.5-flash-lite",
+        )
+
+    private fun setContent(state: VoiceNotesState) {
         composeRule.setContent {
             RecapTheme {
-                VoiceNotesContent(
-                    state = state,
-                    onIntent = { sentIntents += it },
-                    microphoneDenied = microphoneDenied,
-                )
+                VoiceNotesContent(state = state, onIntent = { sentIntents += it })
             }
         }
     }
 
     @Test
-    fun idle_showsReady_andRecordSendsStartRecording() {
-        setContent(RecorderState.Idle)
+    fun noRecordings_showsEmptyState() {
+        setContent(VoiceNotesState(isLoading = false))
 
-        composeRule.onNodeWithText(string(R.string.feature_voicenotes_impl_ready)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.feature_voicenotes_impl_record)).performClick()
-
-        assertEquals(listOf<VoiceNotesIntent>(VoiceNotesIntent.StartRecording), sentIntents)
+        composeRule.onNodeWithText(string(R.string.feature_voicenotes_impl_empty)).assertIsDisplayed()
     }
 
     @Test
-    fun recording_showsTimeAndLevel_andStopSendsStopRecording() {
-        setContent(
-            RecorderState.Recording(recordingId = "id", elapsed = 72.seconds, level = 37)
-        )
+    fun card_showsHeaderTitleAndChip_andOpensItsNote() {
+        setContent(loaded(chip = CardChip.WaitingForNetwork))
 
-        composeRule.onNodeWithText(
-            string(R.string.feature_voicenotes_impl_recording, "01:12", 37)
-        ).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.feature_voicenotes_impl_stop)).performClick()
+        composeRule.onNodeWithText(string(R.string.feature_voicenotes_impl_today)).assertIsDisplayed()
+        composeRule.onNodeWithText("Sprint planning sync").assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.feature_voicenotes_impl_chip_waiting_for_network))
+            .assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.feature_voicenotes_impl_read_note)).performClick()
+
+        assertEquals(listOf<VoiceNotesIntent>(VoiceNotesIntent.OpenNote("a")), sentIntents)
+    }
+
+    @Test
+    fun cardPlay_sendsTogglePlayForThatCard() {
+        setContent(loaded())
+
+        composeRule.onNodeWithContentDescription(string(R.string.feature_voicenotes_impl_play)).performClick()
+
+        assertEquals(listOf<VoiceNotesIntent>(VoiceNotesIntent.TogglePlay("a")), sentIntents)
+    }
+
+    @Test
+    fun missingAudio_replacesThePlayer() {
+        setContent(loaded(audioState = AudioState.Missing))
+
+        composeRule.onNodeWithText(string(R.string.feature_voicenotes_impl_audio_missing)).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(string(R.string.feature_voicenotes_impl_play)).assertDoesNotExist()
+    }
+
+    @Test
+    fun idleRecordCard_modelChipOpensPicker_andRecordStarts() {
+        setContent(loaded())
+
+        composeRule.onNodeWithText("gemini-3.5-flash-lite").performClick()
+        composeRule.onNodeWithText(string(R.string.feature_voicenotes_impl_record)).performClick()
+
+        assertEquals(
+            listOf(VoiceNotesIntent.OpenModelPicker, VoiceNotesIntent.StartRecording),
+            sentIntents,
+        )
+    }
+
+    @Test
+    fun recordingCard_showsTimer_andStopSendsStop() {
+        setContent(loaded().copy(recorder = RecorderState.Recording("r", 192.seconds, 40)))
+
+        composeRule.onNodeWithText("03:12").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(string(R.string.feature_voicenotes_impl_stop)).performClick()
 
         assertEquals(listOf<VoiceNotesIntent>(VoiceNotesIntent.StopRecording), sentIntents)
     }
 
     @Test
-    fun paused_showsFrozenTime_andStop() {
-        setContent(RecorderState.Paused(recordingId = "id", elapsed = 5.seconds))
+    fun todoTab_showsPlaceholder() {
+        setContent(loaded().copy(tab = VoiceNotesTab.Todo))
 
-        composeRule.onNodeWithText(string(R.string.feature_voicenotes_impl_paused, "00:05")).assertIsDisplayed()
-        composeRule.onNodeWithText(
-            string(R.string.feature_voicenotes_impl_stop)
-        ).assertIsEnabled()
-    }
-
-    @Test
-    fun saving_disableStop() {
-        setContent(RecorderState.Saving(recordingId = "id"))
-
-        composeRule.onNodeWithText(
-            string(R.string.feature_voicenotes_impl_saving)
-        ).assertIsDisplayed()
-
-        composeRule.onNodeWithText(
-            string(R.string.feature_voicenotes_impl_stop)
-        ).assertIsNotEnabled().performClick()
-
-        assertEquals(emptyList(), sentIntents)
-    }
-
-    @Test
-    fun failed_showsReadableReason_andOffersRecord() {
-        setContent(RecorderState.Failed(RecorderFailure.MICROPHONE_BUSY))
-
-        composeRule.onNodeWithText(string(R.string.feature_voicenotes_impl_failed_microphone_busy)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.feature_voicenotes_impl_record)).assertIsEnabled()
-    }
-
-    @Test
-    fun microphoneDenied_showsMessage() {
-        setContent(RecorderState.Idle, microphoneDenied = true)
-
-        composeRule.onNodeWithText(string(R.string.feature_voicenotes_impl_microphone_denied)).assertIsDisplayed()
-    }
-
-    @Test
-    fun noRecording_showsNoPlayPauseButton() {
-        setContent(RecorderState.Idle)
-
-        composeRule.onNodeWithText(
-            string(R.string.feature_voicenotes_impl_play_latest)
-        ).assertDoesNotExist()
-
-        composeRule.onNodeWithText(
-            string(R.string.feature_voicenotes_impl_pause)
-        ).assertDoesNotExist()
-    }
-
-    @Test
-    fun recordingSaved_showsPlayLatestAndItsLength_andPlaySendsPlayLatest() {
-        setContent(VoiceNotesState(latestRecording = latestRecording))
-
-        composeRule.onNodeWithText(
-            string(R.string.feature_voicenotes_impl_playback_time, "00:00", "00:12")
-        ).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.feature_voicenotes_impl_play_latest)).performClick()
-
-        assertEquals(listOf<VoiceNotesIntent>(VoiceNotesIntent.PlayLatest), sentIntents)
-    }
-
-    @Test
-    fun latestPlaying_showsPositionAndPause_andPauseSendsPausePlayback() {
-        setContent(
-            VoiceNotesState(
-                latestRecording = latestRecording,
-                playbackState = PlaybackState(
-                    recordingId = "latest",
-                    isPlaying = true,
-                    position = 5.seconds,
-                    duration = 12.seconds,
-                ),
-            )
-        )
-
-        composeRule.onNodeWithText(
-            string(R.string.feature_voicenotes_impl_playback_time, "00:05", "00:12")
-        ).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.feature_voicenotes_impl_pause)).performClick()
-
-        assertEquals(listOf<VoiceNotesIntent>(VoiceNotesIntent.PausePlayback), sentIntents)
-    }
-
-    @Test
-    fun anotherRecordingPlaying_latestStillShowsPlayLatestFromZero() {
-        setContent(
-            VoiceNotesState(
-                latestRecording = latestRecording,
-                playbackState = PlaybackState(recordingId = "older", isPlaying = true, position = 5.seconds),
-            )
-        )
-
-        composeRule.onNodeWithText(string(R.string.feature_voicenotes_impl_play_latest)).assertIsDisplayed()
-        composeRule.onNodeWithText(
-            string(R.string.feature_voicenotes_impl_playback_time, "00:00", "00:12")
-        ).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.feature_voicenotes_impl_todo_empty)).assertIsDisplayed()
     }
 }

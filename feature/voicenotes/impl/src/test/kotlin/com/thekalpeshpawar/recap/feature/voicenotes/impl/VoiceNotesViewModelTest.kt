@@ -220,6 +220,18 @@ class VoiceNotesViewModelTest {
     }
 
     @Test
+    fun `a repeated swipe of the same card neither deletes it nor blocks its Undo`() = runTest(dispatcher) {
+        val viewModel = newViewModel(card("a"), card("b"))
+
+        viewModel.onIntent(VoiceNotesIntent.SwipeDelete("a"))
+        viewModel.onIntent(VoiceNotesIntent.SwipeDelete("a"))
+        viewModel.onIntent(VoiceNotesIntent.UndoDelete)
+
+        assertTrue(repository.deletedIds.isEmpty())
+        assertEquals(listOf("a", "b"), viewModel.cardIds())
+    }
+
+    @Test
     fun `hiding the last card of a day removes that day's header`() = runTest(dispatcher) {
         val viewModel = newViewModel(card("today"), card("yesterday", createdAt = now - 1.days))
 

@@ -9,6 +9,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,11 +36,12 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxDefaults
+import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -253,10 +255,14 @@ private fun VoiceNotesList(state: VoiceNotesState, onIntent: (VoiceNotesIntent) 
                 )
             }
             items(group.items, key = { it.card.recordingId }) { item ->
-                val dismissState = rememberSwipeToDismissBoxState()
+                val positionalThreshold = SwipeToDismissBoxDefaults.positionalThreshold
+                val dismissState = remember(item.card.recordingId) {
+                    SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, positionalThreshold)
+                }
                 SwipeToDismissBox(
                     state = dismissState,
-                    backgroundContent = { DeleteBackground(dismissState.dismissDirection) },
+                    backgroundContent = { DeleteBackground() },
+                    enableDismissFromStartToEnd = false,
                     onDismiss = { onIntent(VoiceNotesIntent.SwipeDelete(item.card.recordingId)) },
                 ) {
                     VoiceNoteCard(
@@ -272,16 +278,13 @@ private fun VoiceNotesList(state: VoiceNotesState, onIntent: (VoiceNotesIntent) 
 }
 
 @Composable
-private fun DeleteBackground(direction: SwipeToDismissBoxValue) {
+private fun DeleteBackground() {
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.errorContainer, MaterialTheme.shapes.large)
             .padding(horizontal = 24.dp),
-        contentAlignment = if (direction == SwipeToDismissBoxValue.EndToStart) {
-            Alignment.CenterEnd
-        } else {
-            Alignment.CenterStart
-        },
+        contentAlignment = Alignment.CenterEnd,
     ) {
         Icon(
             imageVector = Icons.Filled.Delete,

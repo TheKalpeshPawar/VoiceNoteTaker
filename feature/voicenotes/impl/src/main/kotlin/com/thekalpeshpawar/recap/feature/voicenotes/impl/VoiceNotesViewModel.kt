@@ -138,6 +138,7 @@ class VoiceNotesViewModel @Inject constructor(
     }
 
     private fun swipeDelete(recordingId: String) {
+        if (recordingId in localUi.value.hiddenCards) return
         localUi.value.undoableDeletion?.let { confirmDelete(it) }
         if (playbackController.state.value.recordingId == recordingId) playbackController.stop()
         localUi.update { it.copy(hiddenCards = it.hiddenCards + recordingId, undoableDeletion = recordingId) }

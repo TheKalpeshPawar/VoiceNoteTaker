@@ -10,4 +10,7 @@ object DefaultModels {
 
     /** Model for regenerated summaries and action items. */
     const val SUMMARY = "gemini-3.8-flash"
+
+    /** Models offered by every model picker, in display order. */
+    val VERIFIED = listOf(TRANSCRIPTION, "gemini-3.5-flash", SUMMARY)
 }

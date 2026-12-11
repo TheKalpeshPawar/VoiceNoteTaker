@@ -1,4 +1,4 @@
-package com.thekalpeshpawar.recap.feature.voicenotes.impl.components
+package com.thekalpeshpawar.recap.core.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,12 +24,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.thekalpeshpawar.recap.feature.voicenotes.impl.R
 
-/** Bottom sheet that picks the model for the next recording: the verified models and a custom model ID. */
+/**
+ * Bottom sheet that picks a Gemini model for one recording or one request: the verified [models] and a custom model ID.
+ *
+ * @param title the sheet's heading, e.g. "Model for the next recording".
+ * @param note the line under it, e.g. "Used for this request only".
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ModelPickerSheet(
+fun ModelPickerSheet(
+    title: String,
+    note: String,
     models: List<String>,
     selected: String,
     defaultModel: String,
@@ -45,15 +51,8 @@ internal fun ModelPickerSheet(
                 .selectableGroup(),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(
-                text = stringResource(R.string.feature_voicenotes_impl_choose_model),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Text(
-                text = stringResource(R.string.feature_voicenotes_impl_model_note),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Text(text = title, style = MaterialTheme.typography.titleMedium)
+            Text(text = note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             models.forEach { model ->
                 Row(
                     modifier = Modifier
@@ -66,7 +65,7 @@ internal fun ModelPickerSheet(
                     Text(text = model, modifier = Modifier.padding(start = 12.dp).weight(1f))
                     if (model == defaultModel) {
                         Text(
-                            text = stringResource(R.string.feature_voicenotes_impl_default),
+                            text = stringResource(R.string.core_ui_default),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -77,12 +76,12 @@ internal fun ModelPickerSheet(
                 OutlinedTextField(
                     value = customId,
                     onValueChange = { customId = it },
-                    label = { Text(stringResource(R.string.feature_voicenotes_impl_custom_model)) },
+                    label = { Text(stringResource(R.string.core_ui_custom_model)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = { onPick(customId.trim()) }, enabled = customId.isNotBlank()) {
-                    Text(stringResource(R.string.feature_voicenotes_impl_use_model))
+                    Text(stringResource(R.string.core_ui_use_model))
                 }
             }
         }

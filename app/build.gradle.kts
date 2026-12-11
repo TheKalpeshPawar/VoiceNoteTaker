@@ -49,6 +49,8 @@ dependencies {
 
     implementation(projects.feature.voicenotes.api)
     implementation(projects.feature.voicenotes.impl)
+    implementation(projects.feature.note.api)
+    implementation(projects.feature.note.impl)
 
     implementation(libs.androidx.work.ktx)
     implementation(libs.hilt.ext.work)

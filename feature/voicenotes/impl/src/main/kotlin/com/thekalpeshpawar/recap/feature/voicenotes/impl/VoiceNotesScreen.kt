@@ -62,7 +62,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thekalpeshpawar.recap.core.data.DefaultModels
 import com.thekalpeshpawar.recap.core.designsystem.theme.RecapTheme
 import com.thekalpeshpawar.recap.core.ui.CollectEffects
-import com.thekalpeshpawar.recap.feature.voicenotes.impl.components.ModelPickerSheet
+import com.thekalpeshpawar.recap.core.ui.ModelPickerSheet
 import com.thekalpeshpawar.recap.feature.voicenotes.impl.components.RecordCard
 import com.thekalpeshpawar.recap.feature.voicenotes.impl.components.VoiceNoteCard
 import kotlinx.coroutines.launch
@@ -231,6 +231,8 @@ internal fun VoiceNotesContent(
     }
     if (state.isModelPickerOpen) {
         ModelPickerSheet(
+            title = stringResource(R.string.feature_voicenotes_impl_choose_model),
+            note = stringResource(R.string.feature_voicenotes_impl_model_note),
             models = DefaultModels.VERIFIED,
             selected = state.recordModel,
             defaultModel = state.defaultModel,

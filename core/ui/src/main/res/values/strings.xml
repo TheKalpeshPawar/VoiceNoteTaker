@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_ui_default">Default</string>
+    <string name="core_ui_custom_model">Custom model ID</string>
+    <string name="core_ui_use_model">Use</string>
+</resources>

@@ -8,6 +8,7 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
+import com.thekalpeshpawar.recap.core.data.repository.ActionItemRepository
 import com.thekalpeshpawar.recap.core.data.repository.VoiceNoteRepository
 import com.thekalpeshpawar.recap.core.data.utils.ProcessingScheduler
 import com.thekalpeshpawar.recap.core.model.ProcessingJob
@@ -21,7 +22,8 @@ const val KEY_REQUEST_MODEL = "requestModel"
 
 class WorkManagerProcessingScheduler @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    private val voiceNoteRepository: VoiceNoteRepository
+    private val voiceNoteRepository: VoiceNoteRepository,
+    private val actionItemRepository: ActionItemRepository,
 ) : ProcessingScheduler {
 
     private val workManager
@@ -66,11 +68,36 @@ class WorkManagerProcessingScheduler @Inject constructor(
         }
     }
 
+    override suspend fun requestActionItems(id: String) {
+        actionItemRepository.markRequested(id)
+        workManager.enqueueUniqueWork(
+            uniqueWorkName = actionItemsWorkName(id),
+            existingWorkPolicy = ExistingWorkPolicy.REPLACE,
+            request = actionItemsRequestBuilder(id).build(),
+        )
+    }
+
+    override fun scheduleActionItemsRetry(id: String, delay: Duration) {
+        workManager.enqueueUniqueWork(
+            uniqueWorkName = actionItemsWorkName(id),
+            existingWorkPolicy = ExistingWorkPolicy.APPEND_OR_REPLACE,
+            request = actionItemsRequestBuilder(id).setInitialDelay(delay.toJavaDuration()).build(),
+        )
+    }
+
     override fun cancel(id: String) {
         workManager.cancelUniqueWork(
             uniqueWorkName = processId(id)
         )
+        workManager.cancelUniqueWork(actionItemsWorkName(id))
     }
+
+    private fun actionItemsWorkName(id: String) = "action-items-$id"
+
+    private fun actionItemsRequestBuilder(id: String): OneTimeWorkRequest.Builder =
+        OneTimeWorkRequestBuilder<ActionItemsWorker>()
+            .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
+            .setInputData(workDataOf(KEY_RECORDING_ID to id))
 
     private val processId: (String) -> String = { id -> "process-$id" }
 

@@ -19,6 +19,9 @@ dependencies {
     testImplementation(libs.kotlin.test)
     testImplementation(libs.mockito.kotlin)
 
+    androidTestImplementation(libs.room.runtime)
+    androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.kotlin.test)
 }

@@ -20,5 +20,12 @@ interface ProcessingScheduler {
 
     suspend fun resumeWaitingForKey()
 
+    /** Marks the action items of [id] as requested and queues their generation. */
+    suspend fun requestActionItems(id: String)
+
+    /** Queues the action items request of [id] again after [delay], without cancelling the running work. */
+    fun scheduleActionItemsRetry(id: String, delay: Duration)
+
+    /** Cancels all queued work of [id]: processing and action items. */
     fun cancel(id: String)
 }

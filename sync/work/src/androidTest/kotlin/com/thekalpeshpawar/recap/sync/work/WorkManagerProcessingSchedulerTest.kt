@@ -32,6 +32,7 @@ class WorkManagerProcessingSchedulerTest {
     private lateinit var testDriver: TestDriver
     private lateinit var repository: RecordingRequestRepository
     private lateinit var scheduler: WorkManagerProcessingScheduler
+    private lateinit var actionItems: RecordingActionItemRepository
 
     private val startedWorkers = mutableListOf<StartedWorker>()
 
@@ -51,7 +52,8 @@ class WorkManagerProcessingSchedulerTest {
         workManager = WorkManager.getInstance(context)
         testDriver = WorkManagerTestInitHelper.getTestDriver(context)!!
         repository = RecordingRequestRepository()
-        scheduler = WorkManagerProcessingScheduler(context, repository)
+        actionItems = RecordingActionItemRepository()
+        scheduler = WorkManagerProcessingScheduler(context, repository, actionItems)
     }
 
     private fun workInfos(): List<WorkInfo> =
@@ -116,6 +118,46 @@ class WorkManagerProcessingSchedulerTest {
         scheduler.request(id, ProcessingJob.FULL, requestModel = null)
         scheduler.cancel(id)
         assertEquals(WorkInfo.State.CANCELLED, workInfos().single().state)
+    }
+
+    private fun actionItemWork(): List<WorkInfo> =
+        workManager.getWorkInfosForUniqueWork("action-items-$id").get()
+
+    @Test
+    fun actionItemsRequestMarksTheNoteAndStartsTheWorkerOnceOnline() = runTest {
+        scheduler.requestActionItems(id)
+
+        assertEquals(listOf(id), actionItems.requested)
+        val work = actionItemWork().single()
+        assertEquals(NetworkType.CONNECTED, work.constraints.requiredNetworkType)
+        assertTrue(workInfos().isEmpty())
+
+        testDriver.setAllConstraintsMet(work.id)
+        val started = startedWorkers.single()
+        assertEquals(ActionItemsWorker::class.java.name, started.workerClassName)
+        assertEquals(id, started.recordingId)
+    }
+
+    @Test
+    fun actionItemsRetryWaitsBehindTheCurrentWork() = runTest {
+        scheduler.requestActionItems(id)
+        val current = actionItemWork().single().id
+
+        scheduler.scheduleActionItemsRetry(id, kotlin.time.Duration.parse("1m"))
+
+        assertEquals(WorkInfo.State.ENQUEUED, workManager.getWorkInfoById(current).get()!!.state)
+        assertEquals(2, actionItemWork().size)
+    }
+
+    @Test
+    fun cancelStopsProcessingAndActionItems() = runTest {
+        scheduler.request(id, ProcessingJob.FULL, requestModel = null)
+        scheduler.requestActionItems(id)
+
+        scheduler.cancel(id)
+
+        assertEquals(WorkInfo.State.CANCELLED, workInfos().single().state)
+        assertEquals(WorkInfo.State.CANCELLED, actionItemWork().single().state)
     }
 
     /** What the test factory saw when WorkManager started a worker. */

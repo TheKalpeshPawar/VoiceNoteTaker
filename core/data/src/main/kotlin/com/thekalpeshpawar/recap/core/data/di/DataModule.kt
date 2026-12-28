@@ -1,9 +1,11 @@
 package com.thekalpeshpawar.recap.core.data.di
 
+import com.thekalpeshpawar.recap.core.data.repository.ActionItemRepository
 import com.thekalpeshpawar.recap.core.data.repository.ApiKeyRepository
 import com.thekalpeshpawar.recap.core.data.repository.SettingsRepository
 import com.thekalpeshpawar.recap.core.data.repository.VoiceNoteRepository
 import com.thekalpeshpawar.recap.core.data.repository.impl.DataStoreSettingsRepository
+import com.thekalpeshpawar.recap.core.data.repository.impl.OfflineActionItemRepositoryImpl
 import com.thekalpeshpawar.recap.core.data.repository.impl.KeystoreApiKeyRepository
 import com.thekalpeshpawar.recap.core.data.repository.impl.OfflineVoiceNoteRepositoryImpl
 import com.thekalpeshpawar.recap.core.data.utils.ApiKeyChecker
@@ -24,6 +26,11 @@ abstract class DataModule {
     abstract fun bindVoiceNoteRepository(
         impl: OfflineVoiceNoteRepositoryImpl
     ): VoiceNoteRepository
+
+    @Binds
+    abstract fun bindActionItemRepository(
+        impl: OfflineActionItemRepositoryImpl
+    ): ActionItemRepository
 
     @Binds
     abstract fun bindNetworkMonitor(

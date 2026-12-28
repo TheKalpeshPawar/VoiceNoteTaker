@@ -2,6 +2,7 @@ package com.thekalpeshpawar.recap.feature.note.impl
 
 import androidx.lifecycle.SavedStateHandle
 import com.thekalpeshpawar.recap.core.data.utils.VoiceNoteDeleter
+import com.thekalpeshpawar.recap.core.model.ActionItemStatus
 import com.thekalpeshpawar.recap.core.model.AudioState
 import com.thekalpeshpawar.recap.core.model.ProcessingJob
 import com.thekalpeshpawar.recap.core.model.ProcessingStatus
@@ -38,6 +39,7 @@ class NoteViewModelTest {
     private val scheduler = FakeNoteScheduler()
     private val player = FakeNotePlayer()
     private val network = FakeNoteNetwork()
+    private val actionItems = FakeNoteActionItems()
     private lateinit var repository: FakeNoteRepository
     private lateinit var playbackController: PlaybackController
 
@@ -63,6 +65,7 @@ class NoteViewModelTest {
             processingScheduler = scheduler,
             playbackController = playbackController,
             voiceNoteDeleter = VoiceNoteDeleter(repository, scheduler, dispatcher),
+            actionItemRepository = actionItems,
             ioDispatcher = dispatcher,
         )
         backgroundScope.launch { viewModel.state.collect {} }
@@ -198,5 +201,57 @@ class NoteViewModelTest {
 
         assertEquals(NoteEffect.ShareAudio(file.path, "Sprint planning sync"), viewModel.effects.first())
         assertTrue(scheduler.requests.isEmpty())
+    }
+
+    @Test
+    fun `generate requests the note's action items`() = runTest(dispatcher) {
+        val viewModel = newViewModel(testNote())
+
+        viewModel.onIntent(NoteIntent.GenerateActionItems)
+
+        assertEquals(listOf("a"), scheduler.actionItemRequests)
+    }
+
+    @Test
+    fun `no action items are requested without a transcript`() = runTest(dispatcher) {
+        val viewModel = newViewModel(testNote(transcript = " "))
+
+        viewModel.onIntent(NoteIntent.GenerateActionItems)
+
+        assertEquals(emptyList<String>(), scheduler.actionItemRequests)
+    }
+
+    @Test
+    fun `replacing asks first and requests only after confirming`() = runTest(dispatcher) {
+        val viewModel = newViewModel(testNote().copy(actionItemStatus = ActionItemStatus.READY))
+
+        viewModel.onIntent(NoteIntent.OpenDialog(NoteDialog.ReplaceActionItems))
+        assertEquals(NoteDialog.ReplaceActionItems, viewModel.state.value.dialog)
+        assertEquals(emptyList<String>(), scheduler.actionItemRequests)
+        viewModel.onIntent(NoteIntent.ConfirmReplaceActionItems)
+
+        assertNull(viewModel.state.value.dialog)
+        assertEquals(listOf("a"), scheduler.actionItemRequests)
+    }
+
+    @Test
+    fun `items and the section follow the stored status and the connection`() = runTest(dispatcher) {
+        val viewModel = newViewModel(testNote().copy(actionItemStatus = ActionItemStatus.PENDING))
+        assertEquals(ActionItemsSection.InProgress, viewModel.state.value.actionItemsSection)
+        network.isOnline.value = false
+        assertEquals(ActionItemsSection.WaitingForNetwork, viewModel.state.value.actionItemsSection)
+
+        actionItems.items.value = listOf(testActionItem("x"), testActionItem("y"))
+
+        assertEquals(listOf("x", "y"), viewModel.state.value.actionItems.map { it.actionItemId })
+    }
+
+    @Test
+    fun `ticking an item stores it`() = runTest(dispatcher) {
+        val viewModel = newViewModel(testNote())
+
+        viewModel.onIntent(NoteIntent.ToggleActionItem("x", done = true))
+
+        assertEquals(listOf("x" to true), actionItems.ticks)
     }
 }

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_todo_impl_no_due_date">No due date</string>
+    <string name="feature_todo_impl_today">Today</string>
+    <string name="feature_todo_impl_tomorrow">Tomorrow</string>
+    <string name="feature_todo_impl_empty">Tasks appear here when you generate action items on a note.</string>
+    <string name="feature_todo_impl_edit">Edit task</string>
+    <string name="feature_todo_impl_delete">Delete task</string>
+    <string name="feature_todo_impl_open_note">Open note %1$s</string>
+    <string name="feature_todo_impl_task_deleted">Task deleted</string>
+    <string name="feature_todo_impl_undo">Undo</string>
+    <string name="feature_todo_impl_task_label">Task</string>
+    <string name="feature_todo_impl_task_blank">Task can\'t be empty.</string>
+    <string name="feature_todo_impl_due_date">Due date</string>
+    <string name="feature_todo_impl_add_due_date">Add due date</string>
+    <string name="feature_todo_impl_clear_date">Clear date</string>
+    <string name="feature_todo_impl_cancel">Cancel</string>
+    <string name="feature_todo_impl_save">Save</string>
+    <string name="feature_todo_impl_ok">OK</string>
+</resources>

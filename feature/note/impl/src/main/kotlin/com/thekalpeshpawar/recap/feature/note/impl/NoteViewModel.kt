@@ -5,14 +5,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.thekalpeshpawar.recap.core.common.dispatchers.Dispatcher
 import com.thekalpeshpawar.recap.core.common.dispatchers.RecapDispatchers
+import com.thekalpeshpawar.recap.core.data.repository.ActionItemRepository
 import com.thekalpeshpawar.recap.core.data.repository.SettingsRepository
 import com.thekalpeshpawar.recap.core.data.repository.VoiceNoteRepository
 import com.thekalpeshpawar.recap.core.data.utils.AudioStates
 import com.thekalpeshpawar.recap.core.data.utils.NetworkMonitor
 import com.thekalpeshpawar.recap.core.data.utils.ProcessingScheduler
 import com.thekalpeshpawar.recap.core.data.utils.VoiceNoteDeleter
+import com.thekalpeshpawar.recap.core.model.ActionItem
 import com.thekalpeshpawar.recap.core.model.AudioState
 import com.thekalpeshpawar.recap.core.model.ProcessingJob
+import com.thekalpeshpawar.recap.core.model.VoiceNote
 import com.thekalpeshpawar.recap.core.playback.PlaybackController
 import com.thekalpeshpawar.recap.feature.note.api.navigation.NoteRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -42,6 +45,7 @@ class NoteViewModel @Inject constructor(
     private val processingScheduler: ProcessingScheduler,
     private val playbackController: PlaybackController,
     private val voiceNoteDeleter: VoiceNoteDeleter,
+    private val actionItemRepository: ActionItemRepository,
     @param:Dispatcher(RecapDispatchers.IO) ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
@@ -64,6 +68,16 @@ class NoteViewModel @Inject constructor(
     private val noteWithAudio = voiceNoteRepository.observeVoiceCard(recordingId)
         .map { note -> note to audioStates.audioStateOf(note?.audioPath) }
         .flowOn(ioDispatcher)
+        .combine(actionItemRepository.observeActionItems(recordingId)) { (note, audio), items ->
+            NoteData(note, audio, items)
+        }
+
+    /** The note, whether its audio exists, and its action items. */
+    private data class NoteData(
+        val note: VoiceNote?,
+        val audioState: AudioState,
+        val actionItems: List<ActionItem>,
+    )
 
     /** Current screen state. */
     val state: StateFlow<NoteState> = combine(
@@ -72,7 +86,7 @@ class NoteViewModel @Inject constructor(
         playbackController.state,
         settingsRepository.settings,
         localUi,
-    ) { (note, audioState), isOnline, playback, settings, ui ->
+    ) { (note, audioState, actionItems), isOnline, playback, settings, ui ->
         NoteState(
             isLoading = false,
             note = note,
@@ -87,6 +101,9 @@ class NoteViewModel @Inject constructor(
                 else -> note?.processingModel ?: settings.transcriptionModel
             },
             dialog = ui.dialog,
+            actionItems = actionItems,
+            actionItemsSection = note?.let { actionItemsSection(it, actionItems.size, isOnline) }
+                ?: ActionItemsSection.NotRequested,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -117,6 +134,14 @@ class NoteViewModel @Inject constructor(
             NoteIntent.DismissDialog -> localUi.update { it.copy(dialog = null) }
             is NoteIntent.Rename -> rename(intent.title)
             NoteIntent.Delete -> delete()
+            NoteIntent.GenerateActionItems -> requestActionItems()
+            NoteIntent.ConfirmReplaceActionItems -> {
+                localUi.update { it.copy(dialog = null) }
+                requestActionItems()
+            }
+            is NoteIntent.ToggleActionItem -> viewModelScope.launch {
+                actionItemRepository.setDone(intent.id, intent.done)
+            }
             NoteIntent.ShareAudio -> {
                 val path = note?.audioPath ?: return
                 if (state.value.audioState == AudioState.Available) send(NoteEffect.ShareAudio(path, note.title))
@@ -155,6 +180,11 @@ class NoteViewModel @Inject constructor(
 
     private fun request(job: ProcessingJob, requestModel: String?) {
         viewModelScope.launch { processingScheduler.request(recordingId, job, requestModel) }
+    }
+
+    private fun requestActionItems() {
+        if (state.value.note?.transcript.isNullOrBlank()) return
+        viewModelScope.launch { processingScheduler.requestActionItems(recordingId) }
     }
 
     private fun rename(title: String) {

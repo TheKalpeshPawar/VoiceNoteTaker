@@ -56,6 +56,7 @@ import com.thekalpeshpawar.recap.core.model.AudioState
 import com.thekalpeshpawar.recap.core.model.VoiceNote
 import com.thekalpeshpawar.recap.core.ui.CollectEffects
 import com.thekalpeshpawar.recap.core.ui.ModelPickerSheet
+import com.thekalpeshpawar.recap.feature.note.impl.components.ActionItemsSection
 import com.thekalpeshpawar.recap.feature.note.impl.components.AudioCard
 import com.thekalpeshpawar.recap.feature.note.impl.components.MessageCard
 import com.thekalpeshpawar.recap.feature.note.impl.components.toClock
@@ -288,11 +289,14 @@ private fun SummaryTab(state: NoteState, note: VoiceNote, onIntent: (NoteIntent)
             Icon(Icons.Filled.Refresh, contentDescription = null)
             Text(stringResource(R.string.feature_note_impl_regenerate_summary), Modifier.padding(start = 8.dp))
         }
-        Text(stringResource(R.string.feature_note_impl_action_items), style = MaterialTheme.typography.titleMedium)
-        Text(
-            text = stringResource(R.string.feature_note_impl_action_items_later),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        ActionItemsSection(
+            section = state.actionItemsSection,
+            items = state.actionItems,
+            canGenerate = !note.transcript.isNullOrBlank(),
+            onGenerate = { onIntent(NoteIntent.GenerateActionItems) },
+            onRegenerate = { onIntent(NoteIntent.OpenDialog(NoteDialog.ReplaceActionItems)) },
+            onToggle = { onIntent(NoteIntent.ToggleActionItem(it.actionItemId, !it.done)) },
+            modifier = Modifier.padding(top = 16.dp),
         )
     }
 }
@@ -369,6 +373,21 @@ private fun NoteDialogs(state: NoteState, onIntent: (NoteIntent) -> Unit) {
                 },
             )
         }
+        NoteDialog.ReplaceActionItems -> AlertDialog(
+            onDismissRequest = { onIntent(NoteIntent.DismissDialog) },
+            title = { Text(stringResource(R.string.feature_note_impl_replace_items_title)) },
+            text = { Text(stringResource(R.string.feature_note_impl_replace_items_text)) },
+            confirmButton = {
+                TextButton(onClick = { onIntent(NoteIntent.ConfirmReplaceActionItems) }) {
+                    Text(stringResource(R.string.feature_note_impl_replace))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { onIntent(NoteIntent.DismissDialog) }) {
+                    Text(stringResource(R.string.feature_note_impl_cancel))
+                }
+            },
+        )
         NoteDialog.Delete -> AlertDialog(
             onDismissRequest = { onIntent(NoteIntent.DismissDialog) },
             title = { Text(stringResource(R.string.feature_note_impl_delete_title, note.title)) },

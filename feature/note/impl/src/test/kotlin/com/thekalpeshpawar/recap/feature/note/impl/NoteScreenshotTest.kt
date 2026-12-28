@@ -75,4 +75,19 @@ class NoteScreenshotTest {
             audioState = AudioState.Available,
         ),
     )
+
+    @Test
+    fun actionItems() = capture(
+        "action_items",
+        NoteState(
+            isLoading = false,
+            note = note({ it.copy(actionItemStatus = com.thekalpeshpawar.recap.core.model.ActionItemStatus.READY) }),
+            audioState = AudioState.Available,
+            actionItems = listOf(
+                testActionItem("x", "Send the sprint summary to the team"),
+                testActionItem("y", "Finish the login screen", done = true),
+            ),
+            actionItemsSection = ActionItemsSection.Ready,
+        ),
+    )
 }

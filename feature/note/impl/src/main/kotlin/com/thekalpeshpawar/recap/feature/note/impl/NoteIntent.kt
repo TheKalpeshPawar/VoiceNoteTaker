@@ -44,4 +44,13 @@ sealed interface NoteIntent {
 
     /** Share audio was chosen from the menu. */
     data object ShareAudio : NoteIntent
+
+    /** Generate action items, or Try again on their failure, was tapped. */
+    data object GenerateActionItems : NoteIntent
+
+    /** Replacing the action items was confirmed in its dialog. */
+    data object ConfirmReplaceActionItems : NoteIntent
+
+    /** Action item [id] was ticked ([done] true) or unticked. */
+    data class ToggleActionItem(val id: String, val done: Boolean) : NoteIntent
 }

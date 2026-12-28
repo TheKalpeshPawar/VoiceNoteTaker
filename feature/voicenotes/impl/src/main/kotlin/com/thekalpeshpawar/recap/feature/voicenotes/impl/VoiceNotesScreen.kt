@@ -73,6 +73,7 @@ import java.time.format.DateTimeFormatter
 internal fun VoiceNotesScreen(
     onOpenNote: (String) -> Unit,
     onOpenSettings: () -> Unit,
+    todoTab: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: VoiceNotesViewModel = hiltViewModel(),
 ) {
@@ -152,6 +153,7 @@ internal fun VoiceNotesScreen(
                 ),
             )
         },
+        todoTab = todoTab,
     )
 }
 
@@ -165,6 +167,9 @@ internal fun VoiceNotesContent(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     microphoneDenied: Boolean = false,
     onOpenAppSettings: () -> Unit = {},
+    todoTab: @Composable () -> Unit = {
+        EmptyMessage(icon = Icons.Filled.Checklist, text = R.string.feature_voicenotes_impl_todo_empty, hint = null)
+    },
 ) {
     Scaffold(
         modifier = modifier,
@@ -209,11 +214,7 @@ internal fun VoiceNotesContent(
                 )
             }
             when {
-                state.tab == VoiceNotesTab.Todo -> EmptyMessage(
-                    icon = Icons.Filled.Checklist,
-                    text = R.string.feature_voicenotes_impl_todo_empty,
-                    hint = null,
-                )
+                state.tab == VoiceNotesTab.Todo -> todoTab()
 
                 state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()

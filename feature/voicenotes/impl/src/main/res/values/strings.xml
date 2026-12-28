@@ -33,7 +33,4 @@
     <string name="feature_voicenotes_impl_failed_too_short">The recording was too short and was not saved.</string>
     <string name="feature_voicenotes_impl_choose_model">Model for the next recording</string>
     <string name="feature_voicenotes_impl_model_note">Used for the next recording only</string>
-    <string name="feature_voicenotes_impl_default">Default</string>
-    <string name="feature_voicenotes_impl_custom_model">Custom model ID</string>
-    <string name="feature_voicenotes_impl_use_model">Use</string>
 </resources>

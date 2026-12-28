@@ -43,3 +43,5 @@ include(":sync:work")
 
 include(":feature:voicenotes:api")
 include(":feature:voicenotes:impl")
+include(":feature:note:api")
+include(":feature:note:impl")

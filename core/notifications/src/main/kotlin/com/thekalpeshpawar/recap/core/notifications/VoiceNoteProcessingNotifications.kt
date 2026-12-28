@@ -3,12 +3,15 @@ package com.thekalpeshpawar.recap.core.notifications
 import android.Manifest
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
+import com.thekalpeshpawar.recap.core.common.navigation.RecapDeepLinks
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
@@ -17,7 +20,6 @@ class VoiceNoteProcessingNotifications @Inject constructor(
 ) : ProcessingNotifier {
 
     private val packageName = context.packageName
-    private val packageManager = context.packageManager
 
     override fun notesReady(recordingId: String, title: String) {
         postNotification(
@@ -58,22 +60,21 @@ class VoiceNoteProcessingNotifications @Inject constructor(
             .setSmallIcon(R.drawable.core_notifications_ic_microphone)
             .setContentTitle(context.getString(headline))
             .setContentText(text)
-            .setContentIntent(openAppPendingIntent(notificationId))
+            .setContentIntent(openNotePendingIntent(recordingId, notificationId))
             .setAutoCancel(true)
             .build()
 
         notificationManager.notify(notificationId, notification)
     }
 
-    private fun openAppPendingIntent(requestCode: Int): PendingIntent {
-        val launchApp = requireNotNull(packageManager.getLaunchIntentForPackage(packageName)) {
-            "No launch activity for $packageName"
-        }
+    private fun openNotePendingIntent(recordingId: String, requestCode: Int): PendingIntent {
+        val openNote = Intent(Intent.ACTION_VIEW, "${RecapDeepLinks.BASE_URL}/notes/$recordingId".toUri())
+            .setPackage(packageName)
         return PendingIntent.getActivity(
             context,
             requestCode,
-            launchApp,
-            PendingIntent.FLAG_IMMUTABLE
+            openNote,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
     }
 }

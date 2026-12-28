@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_note_impl_back">Back</string>
+    <string name="feature_note_impl_more">More options</string>
+    <string name="feature_note_impl_rename">Rename</string>
+    <string name="feature_note_impl_share_audio">Share audio</string>
+    <string name="feature_note_impl_delete">Delete</string>
+    <string name="feature_note_impl_today">Today</string>
+    <string name="feature_note_impl_yesterday">Yesterday</string>
+    <string name="feature_note_impl_date_time_duration">%1$s · %2$s · %3$s</string>
+    <string name="feature_note_impl_play">Play</string>
+    <string name="feature_note_impl_pause">Pause</string>
+    <string name="feature_note_impl_position">%1$s / %2$s</string>
+    <string name="feature_note_impl_play_failed">Couldn\'t play this recording.</string>
+    <string name="feature_note_impl_audio_missing">This audio no longer exists. Your notes are safe.</string>
+    <string name="feature_note_impl_processing">Making notes…</string>
+    <string name="feature_note_impl_waiting_network">Waiting for the network. Notes will be made when the phone is online.</string>
+    <string name="feature_note_impl_no_api_key">Add your Gemini API key to make notes from recordings.</string>
+    <string name="feature_note_impl_add_api_key">Add API key</string>
+    <string name="feature_note_impl_waiting_quota">Waiting for Gemini quota (%1$s). It will retry on its own.</string>
+    <string name="feature_note_impl_waiting_quota_no_model">Waiting for Gemini quota. It will retry on its own.</string>
+    <string name="feature_note_impl_change_model">Change model</string>
+    <string name="feature_note_impl_failed">Couldn\'t make notes from this recording: %1$s.</string>
+    <string name="feature_note_impl_failed_unknown">Couldn\'t make notes from this recording.</string>
+    <string name="feature_note_impl_try_again">Try again</string>
+    <string name="feature_note_impl_no_speech">No speech detected</string>
+    <string name="feature_note_impl_tab_summary">Summary</string>
+    <string name="feature_note_impl_tab_transcription">Transcription</string>
+    <string name="feature_note_impl_regenerate_summary">Regenerate summary</string>
+    <string name="feature_note_impl_regenerate_transcription">Regenerate transcription</string>
+    <string name="feature_note_impl_regenerating_summary">Regenerating summary…</string>
+    <string name="feature_note_impl_regenerating_transcription">Regenerating transcription…</string>
+    <string name="feature_note_impl_copy">Copy</string>
+    <string name="feature_note_impl_transcript_copied">Transcript copied</string>
+    <string name="feature_note_impl_action_items">Action items</string>
+    <string name="feature_note_impl_action_items_later">Action items come in a later version of this screen.</string>
+    <string name="feature_note_impl_picker_title">Model for this request</string>
+    <string name="feature_note_impl_picker_note">Used for this request only</string>
+    <string name="feature_note_impl_rename_title">Rename note</string>
+    <string name="feature_note_impl_title_label">Title</string>
+    <string name="feature_note_impl_title_blank">The title can\'t be empty.</string>
+    <string name="feature_note_impl_save">Save</string>
+    <string name="feature_note_impl_cancel">Cancel</string>
+    <string name="feature_note_impl_delete_title">Delete %1$s?</string>
+    <string name="feature_note_impl_delete_text">Its audio, transcript, summary and action items will be deleted.</string>
+</resources>

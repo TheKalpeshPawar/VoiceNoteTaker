@@ -19,4 +19,13 @@ interface SettingsRepository {
     suspend fun setSummaryModel(model: String)
 
     suspend fun setRetryStrategy(strategy: RetryStrategy)
+
+    /** Whether onboarding was finished or skipped; false on a fresh install. */
+    val onboardingCompleted: Flow<Boolean>
+
+    /** Records that onboarding was finished or skipped, so it is not shown again. */
+    suspend fun setOnboardingCompleted()
+
+    /** Switches the daily task reminder on or off. */
+    suspend fun setTaskRemindersEnabled(enabled: Boolean)
 }

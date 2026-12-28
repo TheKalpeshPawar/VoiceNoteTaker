@@ -165,6 +165,9 @@ class FakeSettingsRepository(
     override suspend fun setTranscriptionModel(model: String) = Unit
     override suspend fun setSummaryModel(model: String) = Unit
     override suspend fun setRetryStrategy(strategy: RetryStrategy) { current = current.copy(retryStrategy = strategy) }
+    override val onboardingCompleted = kotlinx.coroutines.flow.flowOf(true)
+    override suspend fun setOnboardingCompleted() = Unit
+    override suspend fun setTaskRemindersEnabled(enabled: Boolean) = Unit
 }
 
 /**

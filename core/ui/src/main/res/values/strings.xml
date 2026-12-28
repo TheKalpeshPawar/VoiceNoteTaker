@@ -3,4 +3,11 @@
     <string name="core_ui_default">Default</string>
     <string name="core_ui_custom_model">Custom model ID</string>
     <string name="core_ui_use_model">Use</string>
+    <string name="core_ui_api_key_label">Gemini API key</string>
+    <string name="core_ui_paste">Paste</string>
+    <string name="core_ui_api_key_stored">Keys are stored encrypted on this phone.</string>
+    <string name="core_ui_api_key_checking">Checking the key…</string>
+    <string name="core_ui_api_key_valid">Key works</string>
+    <string name="core_ui_api_key_rejected">This key doesn\'t work. Check that you copied all of it.</string>
+    <string name="core_ui_api_key_saved_unchecked">Saved. We\'ll check it when you\'re online.</string>
 </resources>

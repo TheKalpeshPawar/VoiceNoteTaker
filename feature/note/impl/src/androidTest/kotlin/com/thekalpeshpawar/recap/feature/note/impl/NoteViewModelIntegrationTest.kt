@@ -247,6 +247,9 @@ class NoteViewModelIntegrationTest {
         override suspend fun setTranscriptionModel(model: String) = Unit
         override suspend fun setSummaryModel(model: String) = Unit
         override suspend fun setRetryStrategy(strategy: RetryStrategy) = Unit
+    override val onboardingCompleted = kotlinx.coroutines.flow.flowOf(true)
+    override suspend fun setOnboardingCompleted() = Unit
+    override suspend fun setTaskRemindersEnabled(enabled: Boolean) = Unit
     }
 
     /** Player that plays nothing; these tests do not play audio. */

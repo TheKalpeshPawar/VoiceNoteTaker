@@ -37,7 +37,16 @@ class FakeActionItemRepository : ActionItemRepository {
     override suspend fun setDone(id: String, done: Boolean) = Unit
     override suspend fun updateActionItem(id: String, task: String, dueDate: LocalDate?) = Unit
     override suspend fun deleteActionItem(id: String) = Unit
-    override suspend fun tasksDueOn(date: LocalDate) = TasksDue(0, null)
+    /** What [tasksDueOn] answers. */
+    var due = TasksDue(0, null)
+
+    /** Dates passed to [tasksDueOn], in order. */
+    val dueQueries = mutableListOf<LocalDate>()
+
+    override suspend fun tasksDueOn(date: LocalDate): TasksDue {
+        dueQueries += date
+        return due
+    }
 
     override suspend fun markRequested(recordingId: String) {
         status = ActionItemStatus.PENDING

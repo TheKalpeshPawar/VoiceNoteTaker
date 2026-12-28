@@ -220,6 +220,20 @@ class FakeProcessingScheduler : ProcessingScheduler {
         retries += Retry(id, job, requestModel, delay)
     }
 
+    /** Ids whose action items were requested, in order. */
+    val actionItemRequests = mutableListOf<String>()
+
+    /** Action items retries as (id, delay), in order. */
+    val actionItemRetries = mutableListOf<Pair<String, Duration>>()
+
+    override suspend fun requestActionItems(id: String) {
+        actionItemRequests += id
+    }
+
+    override fun scheduleActionItemsRetry(id: String, delay: Duration) {
+        actionItemRetries += id to delay
+    }
+
     override suspend fun resumeWaitingForKey() = Unit
 
     override fun cancel(id: String) = Unit

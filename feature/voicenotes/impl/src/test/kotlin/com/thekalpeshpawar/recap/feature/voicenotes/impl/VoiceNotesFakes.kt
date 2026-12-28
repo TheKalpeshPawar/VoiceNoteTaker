@@ -121,6 +121,8 @@ class FakeProcessingScheduler : ProcessingScheduler {
 
     override suspend fun request(id: String, job: ProcessingJob, requestModel: String?) = Unit
     override fun scheduleRetry(id: String, job: ProcessingJob, requestModel: String?, delay: Duration) = Unit
+    override suspend fun requestActionItems(id: String) = Unit
+    override fun scheduleActionItemsRetry(id: String, delay: kotlin.time.Duration) = Unit
     override suspend fun resumeWaitingForKey() = Unit
     override fun cancel(id: String) {
         cancelled += id

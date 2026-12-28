@@ -10,6 +10,7 @@ import androidx.work.WorkManager
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
 import com.thekalpeshpawar.recap.core.data.repository.SettingsRepository
+import com.thekalpeshpawar.recap.core.data.repository.impl.OfflineActionItemRepositoryImpl
 import com.thekalpeshpawar.recap.core.data.repository.impl.OfflineVoiceNoteRepositoryImpl
 import com.thekalpeshpawar.recap.core.data.utils.NetworkMonitor
 import com.thekalpeshpawar.recap.core.data.utils.VoiceNoteDeleter
@@ -66,7 +67,11 @@ class NoteViewModelIntegrationTest {
         workManager = WorkManager.getInstance(context)
         database = Room.inMemoryDatabaseBuilder(context, RecapDatabase::class.java).build()
         repository = OfflineVoiceNoteRepositoryImpl(Clock.System, database.voiceNoteDao())
-        scheduler = WorkManagerProcessingScheduler(context, repository)
+        scheduler = WorkManagerProcessingScheduler(
+            context,
+            repository,
+            OfflineActionItemRepositoryImpl(Clock.System, database.actionItemDao()),
+        )
         audioFile = File(context.cacheDir, "$id.m4a").apply { writeBytes(ByteArray(16)) }
     }
 

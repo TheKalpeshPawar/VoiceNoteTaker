@@ -179,4 +179,48 @@ class NoteContentTest {
 
         assertEquals(listOf<NoteIntent>(NoteIntent.Delete), sentIntents)
     }
+
+    @Test
+    fun generateIsOfferedBeforeAnyItemsExist() {
+        show(ready())
+
+        composeRule.onNodeWithText(string(R.string.feature_note_impl_generate_action_items)).performClick()
+
+        assertEquals(listOf<NoteIntent>(NoteIntent.GenerateActionItems), sentIntents)
+    }
+
+    @Test
+    fun itemsCanBeTickedAndRegeneratedThroughTheDialog() {
+        val item = com.thekalpeshpawar.recap.core.model.ActionItem("x", "note-1", 0, "Book the demo room", "Me", null, false)
+        show(ready().copy(actionItems = listOf(item), actionItemsSection = ActionItemsSection.Ready))
+
+        composeRule.onNodeWithText("Book the demo room").assertIsDisplayed()
+        composeRule.onNode(androidx.compose.ui.test.isToggleable()).performClick()
+        composeRule.onNodeWithText(string(R.string.feature_note_impl_regenerate_action_items)).performClick()
+
+        assertEquals(
+            listOf(NoteIntent.ToggleActionItem("x", done = true), NoteIntent.OpenDialog(NoteDialog.ReplaceActionItems)),
+            sentIntents,
+        )
+    }
+
+    @Test
+    fun replaceDialogConfirmsTheReplacement() {
+        show(ready().copy(dialog = NoteDialog.ReplaceActionItems, actionItemsSection = ActionItemsSection.Ready))
+
+        composeRule.onNodeWithText(string(R.string.feature_note_impl_replace_items_text)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.feature_note_impl_replace)).performClick()
+
+        assertEquals(listOf<NoteIntent>(NoteIntent.ConfirmReplaceActionItems), sentIntents)
+    }
+
+    @Test
+    fun failedActionItemsOfferTryAgain() {
+        show(ready().copy(actionItemsSection = ActionItemsSection.Failed("busy")))
+
+        composeRule.onNodeWithText(string(R.string.feature_note_impl_action_items_failed, "busy")).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.feature_note_impl_try_again)).performClick()
+
+        assertEquals(listOf<NoteIntent>(NoteIntent.GenerateActionItems), sentIntents)
+    }
 }

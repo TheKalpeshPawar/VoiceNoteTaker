@@ -6,6 +6,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import com.thekalpeshpawar.recap.feature.note.api.navigation.navigateToNote
 import com.thekalpeshpawar.recap.feature.note.impl.navigation.noteScreen
+import com.thekalpeshpawar.recap.feature.todo.impl.TodoTab
 import com.thekalpeshpawar.recap.feature.voicenotes.api.navigation.VoiceNotesRoute
 import com.thekalpeshpawar.recap.feature.voicenotes.impl.navigation.voiceNotesScreen
 
@@ -20,7 +21,10 @@ fun RecapNavHost(
         navController = navController,
         startDestination = VoiceNotesRoute,
     ) {
-        voiceNotesScreen(onOpenNote = navController::navigateToNote)
+        voiceNotesScreen(
+            onOpenNote = navController::navigateToNote,
+            todoTab = { TodoTab(onOpenNote = navController::navigateToNote) },
+        )
         noteScreen(onBack = navController::popBackStack)
     }
 }

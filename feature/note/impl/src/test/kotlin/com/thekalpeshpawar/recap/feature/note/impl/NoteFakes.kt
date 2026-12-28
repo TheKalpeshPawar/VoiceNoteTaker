@@ -1,5 +1,11 @@
 package com.thekalpeshpawar.recap.feature.note.impl
 
+import com.thekalpeshpawar.recap.core.data.repository.ActionItemRepository
+import com.thekalpeshpawar.recap.core.model.ActionItem
+import com.thekalpeshpawar.recap.core.model.NewActionItem
+import com.thekalpeshpawar.recap.core.model.TasksDue
+import com.thekalpeshpawar.recap.core.model.TodoItem
+import java.time.LocalDate
 import com.thekalpeshpawar.recap.core.data.repository.SettingsRepository
 import com.thekalpeshpawar.recap.core.data.repository.VoiceNoteRepository
 import com.thekalpeshpawar.recap.core.data.utils.NetworkMonitor
@@ -105,11 +111,16 @@ class FakeNoteScheduler : ProcessingScheduler {
     val requests = mutableListOf<Pair<ProcessingJob, String?>>()
     val cancelled = mutableListOf<String>()
 
+    /** Ids whose action items were requested, in order. */
+    val actionItemRequests = mutableListOf<String>()
+
     override suspend fun request(id: String, job: ProcessingJob, requestModel: String?) {
         requests += job to requestModel
     }
     override fun scheduleRetry(id: String, job: ProcessingJob, requestModel: String?, delay: Duration) = Unit
-    override suspend fun requestActionItems(id: String) = Unit
+    override suspend fun requestActionItems(id: String) {
+        actionItemRequests += id
+    }
     override fun scheduleActionItemsRetry(id: String, delay: kotlin.time.Duration) = Unit
     override suspend fun resumeWaitingForKey() = Unit
     override fun cancel(id: String) {
@@ -159,3 +170,32 @@ class FakeNotePlayer : AudioPlayer {
     override fun durationMs(): Long? = duration
     override fun release() = Unit
 }
+
+/**
+ * [ActionItemRepository] holding the items of the open note in a flow the test sets.
+ *
+ * @property items the note's items, as observed by the screen.
+ * @property ticks every tick or untick as (id, done), in order.
+ */
+class FakeNoteActionItems : ActionItemRepository {
+    val items = MutableStateFlow<List<ActionItem>>(emptyList())
+    val ticks = mutableListOf<Pair<String, Boolean>>()
+
+    override fun observeActionItems(recordingId: String): Flow<List<ActionItem>> = items
+    override fun observeAllActionItems(): Flow<List<TodoItem>> = flowOf(emptyList())
+    override suspend fun replaceActionItems(recordingId: String, items: List<NewActionItem>) = Unit
+    override suspend fun setDone(id: String, done: Boolean) {
+        ticks += id to done
+    }
+    override suspend fun updateActionItem(id: String, task: String, dueDate: LocalDate?) = Unit
+    override suspend fun deleteActionItem(id: String) = Unit
+    override suspend fun tasksDueOn(date: LocalDate) = TasksDue(0, null)
+    override suspend fun markRequested(recordingId: String) = Unit
+    override suspend fun setStatus(recordingId: String, status: ActionItemStatus) = Unit
+    override suspend fun addTransientFailure(recordingId: String) = 0
+    override suspend fun fail(recordingId: String, reason: String) = Unit
+}
+
+/** An action item of note "a". */
+fun testActionItem(id: String, task: String = "Task $id", done: Boolean = false) =
+    ActionItem(id, "a", 0, task, "Me", LocalDate.parse("2026-10-16"), done)

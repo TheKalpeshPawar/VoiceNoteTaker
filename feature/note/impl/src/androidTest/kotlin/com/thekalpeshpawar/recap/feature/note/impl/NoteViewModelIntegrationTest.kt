@@ -17,6 +17,7 @@ import com.thekalpeshpawar.recap.core.data.utils.VoiceNoteDeleter
 import com.thekalpeshpawar.recap.core.database.RecapDatabase
 import com.thekalpeshpawar.recap.core.model.AppSettings
 import com.thekalpeshpawar.recap.core.model.AudioState
+import com.thekalpeshpawar.recap.core.model.NewActionItem
 import com.thekalpeshpawar.recap.core.model.ProcessingJob
 import com.thekalpeshpawar.recap.core.model.ProcessingStatus
 import com.thekalpeshpawar.recap.core.model.RetryStrategy
@@ -52,6 +53,7 @@ class NoteViewModelIntegrationTest {
     private lateinit var context: Context
     private lateinit var database: RecapDatabase
     private lateinit var repository: OfflineVoiceNoteRepositoryImpl
+    private lateinit var actionItems: OfflineActionItemRepositoryImpl
     private lateinit var scheduler: WorkManagerProcessingScheduler
     private lateinit var workManager: WorkManager
     private lateinit var audioFile: File
@@ -67,11 +69,8 @@ class NoteViewModelIntegrationTest {
         workManager = WorkManager.getInstance(context)
         database = Room.inMemoryDatabaseBuilder(context, RecapDatabase::class.java).build()
         repository = OfflineVoiceNoteRepositoryImpl(Clock.System, database.voiceNoteDao())
-        scheduler = WorkManagerProcessingScheduler(
-            context,
-            repository,
-            OfflineActionItemRepositoryImpl(Clock.System, database.actionItemDao()),
-        )
+        actionItems = OfflineActionItemRepositoryImpl(Clock.System, database.actionItemDao())
+        scheduler = WorkManagerProcessingScheduler(context, repository, actionItems)
         audioFile = File(context.cacheDir, "$id.m4a").apply { writeBytes(ByteArray(16)) }
     }
 
@@ -92,6 +91,7 @@ class NoteViewModelIntegrationTest {
         playbackController = PlaybackController(SilentAudioPlayer(), Dispatchers.Main),
         voiceNoteDeleter = VoiceNoteDeleter(repository, scheduler, Dispatchers.IO),
         ioDispatcher = Dispatchers.IO,
+        actionItemRepository = actionItems,
     )
 
     private suspend fun readyNote() {
@@ -191,6 +191,48 @@ class NoteViewModelIntegrationTest {
         assertNull(repository.getVoiceNote(id))
         assertFalse(audioFile.exists())
         assertEquals(WorkInfo.State.CANCELLED, work().single().state)
+    }
+
+    @Test
+    fun generateMarksTheNoteAndQueuesTheActionItemsWork() = runBlocking {
+        readyNote()
+        val viewModel = viewModel()
+        viewModel.awaitState { it.actionItemsSection == ActionItemsSection.NotRequested && !it.isLoading }
+
+        viewModel.onIntent(NoteIntent.GenerateActionItems)
+
+        viewModel.awaitState { it.actionItemsSection == ActionItemsSection.InProgress }
+        val work = workManager.getWorkInfosForUniqueWork("action-items-$id").get().single()
+        assertEquals(WorkInfo.State.ENQUEUED, work.state)
+    }
+
+    @Test
+    fun storedItemsShowAndATickIsSaved() = runBlocking {
+        readyNote()
+        actionItems.replaceActionItems(
+            id,
+            listOf(NewActionItem("Book the room", "Me", null), NewActionItem("Send the slides", null, null)),
+        )
+        val viewModel = viewModel()
+        val shown = viewModel.awaitState { it.actionItems.size == 2 }
+        assertEquals(ActionItemsSection.Ready, shown.actionItemsSection)
+
+        viewModel.onIntent(NoteIntent.ToggleActionItem(shown.actionItems[0].actionItemId, done = true))
+
+        assertTrue(viewModel.awaitState { it.actionItems.firstOrNull()?.done == true }.actionItems[0].done)
+    }
+
+    @Test
+    fun deletingTheNoteDeletesItsActionItems() = runBlocking {
+        readyNote()
+        actionItems.replaceActionItems(id, listOf(NewActionItem("Book the room", "Me", null)))
+        val viewModel = viewModel()
+        viewModel.awaitState { it.actionItems.size == 1 }
+
+        viewModel.onIntent(NoteIntent.Delete)
+        withTimeout(5_000) { viewModel.effects.first() }
+
+        assertTrue(actionItems.observeAllActionItems().first().isEmpty())
     }
 
     /** Settings with the default models. */

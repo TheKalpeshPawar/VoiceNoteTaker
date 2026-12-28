@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.recap.android.application)
     alias(libs.plugins.recap.android.application.compose)
     alias(libs.plugins.recap.hilt)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 val localProperties = Properties().apply {
@@ -52,6 +53,11 @@ dependencies {
     implementation(projects.feature.note.api)
     implementation(projects.feature.note.impl)
     implementation(projects.feature.todo.impl)
+    implementation(projects.feature.onboarding.api)
+    implementation(projects.feature.onboarding.impl)
+    implementation(projects.feature.settings.api)
+    implementation(projects.feature.settings.impl)
+    implementation(libs.androidx.core.splashscreen)
 
     implementation(libs.androidx.work.ktx)
     implementation(libs.hilt.ext.work)
@@ -66,6 +72,7 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.test.core)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
     implementation(libs.androidx.navigation.compose)

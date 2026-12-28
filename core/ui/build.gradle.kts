@@ -12,4 +12,5 @@ dependencies {
     api(projects.core.designsystem)
 
     implementation(libs.androidx.lifecycle.runtimeCompose)
+    implementation(libs.androidx.compose.material.iconsExtended)
 }

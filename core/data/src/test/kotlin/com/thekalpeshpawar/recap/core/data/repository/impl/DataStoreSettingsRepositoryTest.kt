@@ -96,4 +96,22 @@ class DataStoreSettingsRepositoryTest {
         // THEN
         assertEquals(RetryStrategy.LINEAR, repository.settings.first().retryStrategy)
     }
+
+    @Test
+    fun `onboarding is not completed on a fresh store and stays completed once set`() = runTest {
+        assertEquals(false, repository.onboardingCompleted.first())
+
+        repository.setOnboardingCompleted()
+
+        assertEquals(true, repository.onboardingCompleted.first())
+    }
+
+    @Test
+    fun `task reminders are on by default and can be switched off`() = runTest {
+        assertEquals(true, repository.settings.first().taskRemindersEnabled)
+
+        repository.setTaskRemindersEnabled(false)
+
+        assertEquals(false, repository.settings.first().taskRemindersEnabled)
+    }
 }

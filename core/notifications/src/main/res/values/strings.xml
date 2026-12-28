@@ -12,4 +12,10 @@
 
     <string name="core_notifications_notes_ready">Notes ready</string>
     <string name="core_notifications_processing_failed">Processing failed</string>
+
+    <string name="core_notifications_task_reminder_channel_name">Task reminders</string>
+    <plurals name="core_notifications_tasks_due">
+        <item quantity="one">%d task due today</item>
+        <item quantity="other">%d tasks due today</item>
+    </plurals>
 </resources>

@@ -22,4 +22,8 @@ message RecapPreferences {
   }
 
   RetryStrategyProto retry_strategy = 5;
+  /* True once onboarding was finished or skipped. */
+  bool onboarding_completed = 6;
+  /* True when the user switched the daily task reminder off; false (the default) means on. */
+  bool task_reminders_disabled = 7;
 }

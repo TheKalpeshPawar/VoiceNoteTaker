@@ -84,6 +84,7 @@ class VoiceNotesViewModelTest {
     ): VoiceNotesViewModel {
         repository = FakeVoiceNoteRepository(cards.toList(), cardsFlow)
         val viewModel = VoiceNotesViewModel(
+            savedStateHandle = androidx.lifecycle.SavedStateHandle(),
             recordingController = recordingController,
             playbackController = playbackController,
             voiceNoteDeleter = VoiceNoteDeleter(repository, scheduler, dispatcher),

@@ -23,7 +23,18 @@ class DataStoreSettingsRepository @Inject constructor(
             transcriptionModel = preferences.transcriptionModel.ifEmpty { DefaultModels.TRANSCRIPTION },
             summaryModel = preferences.summaryModel.ifEmpty { DefaultModels.SUMMARY },
             retryStrategy = preferences.retryStrategy.toModel(),
+            taskRemindersEnabled = !preferences.taskRemindersDisabled,
         )
+    }
+
+    override val onboardingCompleted: Flow<Boolean> = dataStore.data.map { it.onboardingCompleted }
+
+    override suspend fun setOnboardingCompleted() {
+        dataStore.updateData { it.copy { onboardingCompleted = true } }
+    }
+
+    override suspend fun setTaskRemindersEnabled(enabled: Boolean) {
+        dataStore.updateData { it.copy { taskRemindersDisabled = !enabled } }
     }
 
     override suspend fun setTranscriptionModel(model: String) {

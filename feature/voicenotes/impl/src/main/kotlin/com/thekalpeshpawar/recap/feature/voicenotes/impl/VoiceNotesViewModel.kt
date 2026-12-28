@@ -1,7 +1,9 @@
 package com.thekalpeshpawar.recap.feature.voicenotes.impl
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.thekalpeshpawar.recap.feature.voicenotes.api.navigation.VoiceNotesRoute
 import com.thekalpeshpawar.recap.core.common.dispatchers.Dispatcher
 import com.thekalpeshpawar.recap.core.common.dispatchers.RecapDispatchers
 import com.thekalpeshpawar.recap.core.data.repository.SettingsRepository
@@ -31,6 +33,7 @@ import kotlin.time.Clock
 /** ViewModel of the main screen: one [state], one entry point [onIntent], one-off [effects]. */
 @HiltViewModel
 class VoiceNotesViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
     private val recordingController: RecordingController,
     private val playbackController: PlaybackController,
     private val voiceNoteDeleter: VoiceNoteDeleter,
@@ -56,7 +59,15 @@ class VoiceNotesViewModel @Inject constructor(
         val undoableDeletion: String? = null,
     )
 
-    private val localUi = MutableStateFlow(LocalUi())
+    private val localUi = MutableStateFlow(
+        LocalUi(
+            tab = if (savedStateHandle.get<String>(VoiceNotesRoute::tab.name) == VoiceNotesRoute.TAB_TODO) {
+                VoiceNotesTab.Todo
+            } else {
+                VoiceNotesTab.VoiceNotes
+            },
+        ),
+    )
     private val zone = ZoneId.systemDefault()
     private val audioStates = AudioStates()
 

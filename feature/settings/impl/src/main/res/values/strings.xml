@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_settings_impl_title">Settings</string>
+    <string name="feature_settings_impl_back">Back</string>
+    <string name="feature_settings_impl_api_key">Gemini API key</string>
+    <string name="feature_settings_impl_masked_key">•••• %1$s</string>
+    <string name="feature_settings_impl_stored">Stored on this phone, encrypted</string>
+    <string name="feature_settings_impl_no_key">No key set</string>
+    <string name="feature_settings_impl_no_key_hint">Recordings wait until you add a key.</string>
+    <string name="feature_settings_impl_add">Add</string>
+    <string name="feature_settings_impl_replace">Replace</string>
+    <string name="feature_settings_impl_remove">Remove</string>
+    <string name="feature_settings_impl_get_key">Get a free key</string>
+    <string name="feature_settings_impl_saved_unchecked">Saved. We\'ll check it when you\'re online.</string>
+    <string name="feature_settings_impl_key_dialog_title">Gemini API key</string>
+    <string name="feature_settings_impl_save">Save</string>
+    <string name="feature_settings_impl_cancel">Cancel</string>
+    <string name="feature_settings_impl_remove_title">Remove your API key?</string>
+    <string name="feature_settings_impl_remove_text">New recordings will wait until you add one.</string>
+</resources>

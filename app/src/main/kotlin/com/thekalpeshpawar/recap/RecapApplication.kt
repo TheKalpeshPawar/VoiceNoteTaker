@@ -8,6 +8,7 @@ import com.thekalpeshpawar.recap.core.data.repository.ApiKeyRepository
 import com.thekalpeshpawar.recap.core.data.utils.ProcessingScheduler
 import com.thekalpeshpawar.recap.core.model.ApiKeyState
 import com.thekalpeshpawar.recap.core.recording.RecordingRecovery
+import com.thekalpeshpawar.recap.sync.work.TaskReminderScheduler
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
@@ -37,6 +38,9 @@ class RecapApplication : Application(), Configuration.Provider {
     @Inject
     lateinit var processingScheduler: ProcessingScheduler
 
+    @Inject
+    lateinit var taskReminderScheduler: TaskReminderScheduler
+
     override fun onCreate() {
         super.onCreate()
 
@@ -45,6 +49,8 @@ class RecapApplication : Application(), Configuration.Provider {
         applicationScope.launch {
             recordingRecovery.recovery(startedAt)
         }
+
+        taskReminderScheduler.schedule()
 
         if (BuildConfig.DEBUG && BuildConfig.GEMINI_API_KEY.isNotBlank()) {
             applicationScope.launch {

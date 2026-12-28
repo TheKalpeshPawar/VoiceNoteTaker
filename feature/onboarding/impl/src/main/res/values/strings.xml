@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_onboarding_impl_app_name">Recap</string>
+    <string name="feature_onboarding_impl_skip">Skip</string>
+    <string name="feature_onboarding_impl_title">Set up Recap</string>
+    <string name="feature_onboarding_impl_intro">Recap uses your own free Gemini API key to make notes from your recordings.</string>
+    <string name="feature_onboarding_impl_steps_title">Quick instructions</string>
+    <string name="feature_onboarding_impl_step_1">Open Google AI Studio</string>
+    <string name="feature_onboarding_impl_step_2">Create an API key</string>
+    <string name="feature_onboarding_impl_step_3">Copy the key</string>
+    <string name="feature_onboarding_impl_step_4">Paste it below</string>
+    <string name="feature_onboarding_impl_get_key">Get a free key</string>
+    <string name="feature_onboarding_impl_check">Check</string>
+    <string name="feature_onboarding_impl_models">Models</string>
+    <string name="feature_onboarding_impl_transcription">Transcription</string>
+    <string name="feature_onboarding_impl_transcription_note">makes notes from new recordings</string>
+    <string name="feature_onboarding_impl_summary">Summaries and action items</string>
+    <string name="feature_onboarding_impl_summary_note">regenerated summaries and tasks</string>
+    <string name="feature_onboarding_impl_picker_note">You can change it later in settings</string>
+    <string name="feature_onboarding_impl_done">Done</string>
+</resources>

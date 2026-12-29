@@ -8,7 +8,7 @@ import com.thekalpeshpawar.recap.core.common.dispatchers.RecapDispatchers
 import com.thekalpeshpawar.recap.core.data.crypto.ApiKeyCipher
 import com.thekalpeshpawar.recap.core.data.crypto.EncryptedKey
 import com.thekalpeshpawar.recap.core.data.repository.ApiKeyRepository
-import com.thekalpeshpawar.recap.core.datastore.RecapPreferences
+import com.thekalpeshpawar.recap.core.datastore.StoredApiKey
 import com.thekalpeshpawar.recap.core.datastore.copy
 import com.thekalpeshpawar.recap.core.model.ApiKeyState
 import com.thekalpeshpawar.recap.core.network.ApiKeyProvider
@@ -32,7 +32,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class KeystoreApiKeyRepository @Inject constructor(
-    private val preferencesDataStore: DataStore<RecapPreferences>,
+    private val keyDataStore: DataStore<StoredApiKey>,
     private val apiKeyCipher: ApiKeyCipher,
     @param:Dispatcher(RecapDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) : ApiKeyRepository, ApiKeyProvider {
@@ -41,8 +41,8 @@ class KeystoreApiKeyRepository @Inject constructor(
     @Volatile private var loaded: Boolean = false
     @Volatile private var cachedKey: String? = null
 
-    override val keyState: Flow<ApiKeyState> = preferencesDataStore.data.map { prefs ->
-        decryptStored(prefs)?.let { key -> ApiKeyState.Present(key.takeLast(4)) } ?: ApiKeyState.Absent
+    override val keyState: Flow<ApiKeyState> = keyDataStore.data.map { stored ->
+        decryptStored(stored)?.let { key -> ApiKeyState.Present(key.takeLast(4)) } ?: ApiKeyState.Absent
     }.distinctUntilChanged()
         .flowOn(ioDispatcher)
 
@@ -65,10 +65,10 @@ class KeystoreApiKeyRepository @Inject constructor(
         mutex.withLock {
             withContext(ioDispatcher) {
                 val encryptedKey = apiKeyCipher.encrypt(key)
-                preferencesDataStore.updateData {
+                keyDataStore.updateData {
                     it.copy {
-                        apiKeyCiphertext = encryptedKey.cipherText.toByteString()
-                        apiKeyIv = encryptedKey.iv.toByteString()
+                        ciphertext = encryptedKey.cipherText.toByteString()
+                        iv = encryptedKey.iv.toByteString()
                     }
                 }
                 cachedKey = key
@@ -79,10 +79,10 @@ class KeystoreApiKeyRepository @Inject constructor(
 
     override suspend fun removeKey() {
         mutex.withLock {
-            preferencesDataStore.updateData {
+            keyDataStore.updateData {
                 it.copy {
-                    apiKeyCiphertext = ByteString.EMPTY
-                    apiKeyIv = ByteString.EMPTY
+                    ciphertext = ByteString.EMPTY
+                    iv = ByteString.EMPTY
                 }
             }
             cachedKey = null
@@ -92,14 +92,14 @@ class KeystoreApiKeyRepository @Inject constructor(
 
     private suspend fun readStoreKey(): String? {
         return withContext(ioDispatcher) {
-            decryptStored(preferencesDataStore.data.first())
+            decryptStored(keyDataStore.data.first())
         }
     }
 
-    /** Decrypts the key stored in [preferences]; null when none is stored or it cannot be decrypted. */
-    private fun decryptStored(preferences: RecapPreferences): String? {
-        val apiKeyCipherText = preferences.apiKeyCiphertext
-        val apiKeyIv = preferences.apiKeyIv
+    /** Decrypts the key in [stored]; null when none is stored or it cannot be decrypted. */
+    private fun decryptStored(stored: StoredApiKey): String? {
+        val apiKeyCipherText = stored.ciphertext
+        val apiKeyIv = stored.iv
 
         if (apiKeyCipherText.isEmpty || apiKeyIv.isEmpty) return null
 

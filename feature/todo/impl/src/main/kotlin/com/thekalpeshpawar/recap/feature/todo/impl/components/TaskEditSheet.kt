@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.thekalpeshpawar.recap.core.model.TodoItem
+import com.thekalpeshpawar.recap.core.ui.SheetDragHandle
 import com.thekalpeshpawar.recap.feature.todo.impl.R
 import java.time.Instant
 import java.time.LocalDate
@@ -46,7 +47,7 @@ internal fun TaskEditSheet(
     var dueDate by rememberSaveable(todo.item.actionItemId) { mutableStateOf(todo.item.dueDate) }
     var pickingDate by rememberSaveable { mutableStateOf(false) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = { SheetDragHandle() }) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

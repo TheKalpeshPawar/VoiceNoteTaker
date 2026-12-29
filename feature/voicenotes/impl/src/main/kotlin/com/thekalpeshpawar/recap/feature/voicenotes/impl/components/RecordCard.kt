@@ -45,6 +45,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -152,13 +154,15 @@ private fun IdleContent(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
+            val modelLabel = stringResource(R.string.feature_voicenotes_impl_record_model_label, recordModel)
             AssistChip(
                 onClick = onPickModel,
                 label = { Text(text = recordModel, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) },
                 modifier = Modifier
                     .weight(1f, fill = false)
-                    .padding(end = 16.dp),
+                    .padding(end = 16.dp)
+                    .semantics { contentDescription = modelLabel },
             )
             Button(onClick = onRecord, modifier = Modifier.height(56.dp)) {
                 Icon(Icons.Filled.Mic, contentDescription = null)
@@ -188,26 +192,31 @@ private fun ActiveContent(
         }
     }
     Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Column(
+            modifier = Modifier.semantics(mergeDescendants = true) {},
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            if (!isPaused) PulsingDot()
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (!isPaused) PulsingDot()
+                Text(
+                    text = stringResource(
+                        if (isPaused) {
+                            R.string.feature_voicenotes_impl_paused_label
+                        } else {
+                            R.string.feature_voicenotes_impl_recording_label
+                        },
+                    ),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
             Text(
-                text = stringResource(
-                    if (isPaused) {
-                        R.string.feature_voicenotes_impl_paused_label
-                    } else {
-                        R.string.feature_voicenotes_impl_recording_label
-                    },
-                ),
-                style = MaterialTheme.typography.bodyLarge,
+                text = elapsed.toTimerText(),
+                style = MaterialTheme.typography.headlineLarge.copy(fontFeatureSettings = "tnum"),
             )
         }
-        Text(
-            text = elapsed.toTimerText(),
-            style = MaterialTheme.typography.headlineLarge.copy(fontFeatureSettings = "tnum"),
-        )
         Waveform(
             levels = recentLevels.toList(),
             progress = 1f,

@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
@@ -64,17 +65,25 @@ internal fun TaskCard(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     item.owner?.let { owner ->
-                        AssistChip(onClick = {}, enabled = false, label = { Text(owner) }, colors = chipColors())
-                    }
-                    item.dueDate?.let { date ->
                         AssistChip(
                             onClick = {},
                             enabled = false,
-                            label = { Text(date.format(DateTimeFormatter.ofPattern("EEE, d MMM"))) },
+                            label = { Text(owner) },
+                            colors = chipColors(),
+                            modifier = Modifier.clearAndSetSemantics { contentDescription = owner },
+                        )
+                    }
+                    item.dueDate?.let { date ->
+                        val dateText = date.format(DateTimeFormatter.ofPattern("EEE, d MMM"))
+                        AssistChip(
+                            onClick = {},
+                            enabled = false,
+                            label = { Text(dateText) },
                             leadingIcon = {
                                 Icon(Icons.Outlined.CalendarToday, contentDescription = null, Modifier.size(16.dp))
                             },
                             colors = chipColors(),
+                            modifier = Modifier.clearAndSetSemantics { contentDescription = dateText },
                         )
                     }
                     val openNote = stringResource(R.string.feature_todo_impl_open_note, todo.noteTitle)

@@ -43,7 +43,7 @@ fun ModelPickerSheet(
     onDismiss: () -> Unit,
 ) {
     var customId by rememberSaveable { mutableStateOf("") }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = { SheetDragHandle() }) {
         Column(
             modifier = Modifier
                 .padding(horizontal = 24.dp)

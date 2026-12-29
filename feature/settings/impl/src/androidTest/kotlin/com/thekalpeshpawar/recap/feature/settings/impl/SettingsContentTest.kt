@@ -5,19 +5,21 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
-import com.thekalpeshpawar.recap.core.designsystem.theme.RecapTheme
 import com.thekalpeshpawar.recap.core.data.DefaultModels
+import com.thekalpeshpawar.recap.core.designsystem.theme.RecapTheme
 import com.thekalpeshpawar.recap.core.model.ApiKeyState
 import com.thekalpeshpawar.recap.core.model.AppSettings
 import com.thekalpeshpawar.recap.core.model.RetryStrategy
 import com.thekalpeshpawar.recap.core.model.ThemeMode
 import com.thekalpeshpawar.recap.core.ui.KeyFieldStatus
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -26,6 +28,9 @@ class SettingsContentTest {
 
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Before
+    fun enableAccessibilityChecks() = composeRule.enableAccessibilityChecks()
 
     private val sentIntents = mutableListOf<SettingsIntent>()
 

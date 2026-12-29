@@ -303,10 +303,12 @@ class RecordingSessionTest {
         File(tempFolder.root, "recordings").listFiles()?.toList().orEmpty()
 
     @OptIn(ExperimentalCoroutinesApi::class)
+    private var freeBytes = Long.MAX_VALUE
+
     private fun TestScope.newSession(): RecordingSession {
         val session = RecordingSession(
             audioRecorder = recorder,
-            recordingFiles = RecordingFiles(tempFolder.root),
+            recordingFiles = RecordingFiles(tempFolder.root, usableSpace = { freeBytes }),
             voiceNoteRepository = repository,
             apiKeyRepository = apiKeys,
             processingScheduler = scheduler,
@@ -321,5 +323,29 @@ class RecordingSessionTest {
         }
 
         return session
+    }
+
+    @Test
+    fun `too little free storage fails as storage full before any row, file or recorder is made`() = runTest {
+        freeBytes = RecordingSession.MIN_FREE_BYTES - 1
+        val session = newSession()
+
+        session.start(null)
+
+        assertEquals(RecorderState.Failed(RecorderFailure.STORAGE_FULL), session.state.value)
+        assertEquals(0, recorder.startedFiles.size)
+        assertTrue(repository.rows.isEmpty())
+        assertTrue(recordingFiles().isEmpty())
+    }
+
+    @Test
+    fun `exactly the needed free storage is enough to record`() = runTest {
+        freeBytes = RecordingSession.MIN_FREE_BYTES
+        val session = newSession()
+
+        session.start(null)
+
+        assertEquals(1, recorder.startedFiles.size)
+        session.stop()
     }
 }

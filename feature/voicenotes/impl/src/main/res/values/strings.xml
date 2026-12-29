@@ -21,6 +21,7 @@
     <string name="feature_voicenotes_impl_play_failed">Couldn\'t play this recording.</string>
     <string name="feature_voicenotes_impl_delete">Delete</string>
     <string name="feature_voicenotes_impl_record">Record</string>
+    <string name="feature_voicenotes_impl_record_model_label">Model for the next recording: %1$s</string>
     <string name="feature_voicenotes_impl_recording_label">Recording</string>
     <string name="feature_voicenotes_impl_paused_label">Paused</string>
     <string name="feature_voicenotes_impl_resume">Resume</string>

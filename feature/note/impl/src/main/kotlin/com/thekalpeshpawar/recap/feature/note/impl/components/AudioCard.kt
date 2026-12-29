@@ -73,18 +73,17 @@ internal fun AudioCard(
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
+                val positionText = stringResource(R.string.feature_note_impl_position, position.toClock(), total.toClock())
                 SeekableWaveform(
                     levels = note.waveform,
                     progress = progress,
                     onSeek = onSeek,
+                    label = stringResource(R.string.feature_note_impl_playback_position),
+                    positionText = positionText,
                     modifier = Modifier.fillMaxWidth().height(40.dp),
                 )
                 Text(
-                    text = stringResource(
-                        R.string.feature_note_impl_position,
-                        position.toClock(),
-                        total.toClock(),
-                    ),
+                    text = positionText,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -5,7 +5,6 @@ plugins {
     alias(libs.plugins.recap.android.application.compose)
     alias(libs.plugins.recap.hilt)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.aboutlibraries.android)
 }
 
 val localProperties = Properties().apply {
@@ -37,6 +36,12 @@ android {
 
     buildFeatures {
         buildConfig = true
+    }
+
+    packaging {
+        resources {
+            excludes += "META-INF/NOTICE.md"
+        }
     }
 
     signingConfigs {

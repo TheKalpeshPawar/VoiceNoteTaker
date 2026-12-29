@@ -23,7 +23,6 @@ dependencies {
     implementation(projects.core.common)
 
     implementation(libs.androidx.compose.material.iconsExtended)
-    implementation(libs.aboutlibraries.compose.m3)
 
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.kotlin.test)

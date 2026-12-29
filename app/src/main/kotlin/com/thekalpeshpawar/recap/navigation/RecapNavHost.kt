@@ -8,12 +8,16 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
+import com.thekalpeshpawar.recap.BuildConfig
+import com.thekalpeshpawar.recap.R
 import com.thekalpeshpawar.recap.StartDestination
 import com.thekalpeshpawar.recap.feature.note.api.navigation.navigateToNote
 import com.thekalpeshpawar.recap.feature.note.impl.navigation.noteScreen
 import com.thekalpeshpawar.recap.feature.onboarding.api.navigation.OnboardingRoute
 import com.thekalpeshpawar.recap.feature.onboarding.impl.navigation.onboardingScreen
+import com.thekalpeshpawar.recap.feature.settings.api.navigation.navigateToLicences
 import com.thekalpeshpawar.recap.feature.settings.api.navigation.navigateToSettings
+import com.thekalpeshpawar.recap.feature.settings.impl.navigation.licencesScreen
 import com.thekalpeshpawar.recap.feature.settings.impl.navigation.settingsScreen
 import com.thekalpeshpawar.recap.feature.todo.impl.TodoTab
 import com.thekalpeshpawar.recap.feature.voicenotes.api.navigation.VoiceNotesRoute
@@ -28,7 +32,7 @@ object EntryGraph
 @Serializable
 object SplashRoute
 
-/** The app's navigation graph: the entry graph, the main screen, the note screen and settings. */
+/** The app's navigation graph: the entry graph, the main screen, the note screen, settings and the licences list. */
 @Composable
 fun RecapNavHost(
     navController: NavHostController,
@@ -60,7 +64,12 @@ fun RecapNavHost(
             todoTab = { TodoTab(onOpenNote = navController::navigateToNote) },
         )
         noteScreen(onBack = navController::popBackStack, onOpenSettings = { navController.navigateToSettings() })
-        settingsScreen(onBack = navController::popBackStack)
+        settingsScreen(
+            versionName = BuildConfig.VERSION_NAME,
+            onBack = navController::popBackStack,
+            onOpenLicences = { navController.navigateToLicences() },
+        )
+        licencesScreen(libraries = R.raw.aboutlibraries, onBack = navController::popBackStack)
     }
 }
 

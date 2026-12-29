@@ -10,6 +10,7 @@ import com.thekalpeshpawar.recap.core.model.AppSettings
 import com.thekalpeshpawar.recap.core.model.KeyCheck
 import com.thekalpeshpawar.recap.core.model.ProcessingJob
 import com.thekalpeshpawar.recap.core.model.RetryStrategy
+import com.thekalpeshpawar.recap.core.model.ThemeMode
 import com.thekalpeshpawar.recap.core.ui.KeyFieldStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -75,6 +76,7 @@ class FakeOnboardingSettings : SettingsRepository {
         onboardingCompleted.value = true
     }
     override suspend fun setTaskRemindersEnabled(enabled: Boolean) = Unit
+    override suspend fun setThemeMode(mode: ThemeMode) = Unit
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

@@ -2,6 +2,7 @@ package com.thekalpeshpawar.recap.core.data.repository
 
 import com.thekalpeshpawar.recap.core.model.AppSettings
 import com.thekalpeshpawar.recap.core.model.RetryStrategy
+import com.thekalpeshpawar.recap.core.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -28,4 +29,7 @@ interface SettingsRepository {
 
     /** Switches the daily task reminder on or off. */
     suspend fun setTaskRemindersEnabled(enabled: Boolean)
+
+    /** Saves the colour scheme choice. */
+    suspend fun setThemeMode(mode: ThemeMode)
 }

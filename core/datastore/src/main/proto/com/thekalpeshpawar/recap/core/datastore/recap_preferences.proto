@@ -26,4 +26,14 @@ message RecapPreferences {
   bool onboarding_completed = 6;
   /* True when the user switched the daily task reminder off; false (the default) means on. */
   bool task_reminders_disabled = 7;
+
+  enum ThemeModeProto {
+    THEME_MODE_UNSPECIFIED = 0;
+    THEME_MODE_SYSTEM = 1;
+    THEME_MODE_LIGHT = 2;
+    THEME_MODE_DARK = 3;
+  }
+
+  /* Colour scheme choice; unspecified means follow the system. */
+  ThemeModeProto theme_mode = 8;
 }

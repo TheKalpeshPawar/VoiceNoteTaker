@@ -63,18 +63,6 @@ keyPassword=...
 ./gradlew assembleRelease
 ```
 
-## Testing
-
-```
-./gradlew test                        # JVM unit tests
-./gradlew verifyRoborazziDebug        # screenshot tests
-./gradlew connectedDebugAndroidTest   # instrumented tests on a device or emulator
-```
-
-The instrumented tests cover the Room DAOs and the database migration, the Keystore cipher, WorkManager scheduling with
-the test driver, the screens with Compose UI tests (with accessibility checks switched on) and a first-launch test
-through the real activity.
-
 ## Licence
 
 Recap is licensed under the [Apache License 2.0](LICENSE). The Gradle convention plugins in `build-logic` are adapted

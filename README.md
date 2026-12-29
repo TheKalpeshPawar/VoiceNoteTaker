@@ -22,7 +22,8 @@ is online and a key is set, and they survive the app being closed or the phone r
 ## Features
 
 * **Recording** in a microphone foreground service that keeps going with the screen off, with Pause, Resume and Stop
-  in the app and in the notification. Recordings are capped at ten minutes.
+  in the app and in the notification. Recap records its own audio (there is no import) as AAC in an MPEG-4 file in the
+  app's private storage, and recordings are capped at ten minutes.
 * **One Gemini request per recording** returns the transcript, a title and a two to three sentence summary as
   schema-constrained JSON. The transcript is in the language spoken.
 * **Action items on demand**: tasks with their owner ("Me" for the speaker) and an ISO due date worked out from the
@@ -43,7 +44,9 @@ is online and a key is set, and they survive the app being closed or the phone r
 flowchart LR
     UI["Compose UI (MVI)"] -->|intents| VM[ViewModels]
     VM -->|reads Flows| Room[(Room)]
-    Service[Recording service] -->|row and .m4a file| Room
+    Service[Recording service] -->|recording row| Room
+    Service -->|audio file| Files[(App storage)]
+    Files -->|audio| Workers
     Service -->|enqueue| WM[WorkManager]
     WM --> Workers[Processing, summary and action item workers]
     Workers -->|"Files API upload, Interactions API"| Gemini[(Gemini API)]

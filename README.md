@@ -38,30 +38,6 @@ is online and a key is set, and they survive the app being closed or the phone r
   except in requests to Gemini. Models are chosen in settings, or once for a single request.
 * **Theme**: System, Light or Dark, applied before the first frame.
 
-## How it works
-
-```mermaid
-flowchart LR
-    UI["Compose UI (MVI)"] -->|intents| VM[ViewModels]
-    VM -->|reads Flows| Room[(Room)]
-    Service[Recording service] -->|recording row| Room
-    Service -->|audio file| Files[(App storage)]
-    Files -->|audio| Workers
-    Service -->|enqueue| WM[WorkManager]
-    WM --> Workers[Processing, summary and action item workers]
-    Workers -->|"Files API upload, Interactions API"| Gemini[(Gemini API)]
-    Workers -->|results| Room
-    Settings[(Proto DataStore)] --> Workers
-    Key[(Keystore-encrypted key)] --> Workers
-```
-
-Room is the single source of truth: the screens only read Flows from the database, and the recording service and the
-workers write to it. A finished recording is queued as unique work per note with a network constraint. The worker
-uploads the audio to the Gemini Files API, sends one Interactions API request with `store: false`, saves the result
-in one transaction and deletes the upload. Network and server errors are retried with the strategy chosen in
-settings (Off, Fixed, Linear or Exponential, five attempts at most); a rate limit waits for the delay Gemini asks
-for, without counting as a failure.
-
 ## Building
 
 Requirements: the Android SDK with platform 37. The Gradle daemon runs on JDK 25, which Gradle downloads by itself

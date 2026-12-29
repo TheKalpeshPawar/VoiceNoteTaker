@@ -8,10 +8,9 @@ message RecapPreferences {
   string transcription_model = 1;
   /* Summary model id, for example "gemini-3.8-flash"; empty means the default. */
   string summary_model = 2;
-  /* AES-GCM ciphertext of the Gemini API key; empty when no key is stored. */
-  bytes api_key_ciphertext = 3;
-  /* GCM initialisation vector used to encrypt the API key; empty when no key is stored. */
-  bytes api_key_iv = 4;
+  /* Held the API key before it moved to StoredApiKey; never reuse these numbers. */
+  reserved 3, 4;
+  reserved "api_key_ciphertext", "api_key_iv";
 
   enum RetryStrategyProto {
     RETRY_STRATEGY_UNSPECIFIED = 0;

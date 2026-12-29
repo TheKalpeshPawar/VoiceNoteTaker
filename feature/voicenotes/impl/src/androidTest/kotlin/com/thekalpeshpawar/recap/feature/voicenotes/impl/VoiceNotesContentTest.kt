@@ -2,6 +2,8 @@ package com.thekalpeshpawar.recap.feature.voicenotes.impl
 
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -12,6 +14,7 @@ import com.thekalpeshpawar.recap.core.model.AudioState
 import com.thekalpeshpawar.recap.core.model.ProcessingStatus
 import com.thekalpeshpawar.recap.core.model.VoiceNoteCard
 import com.thekalpeshpawar.recap.core.recording.RecorderState
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -22,6 +25,9 @@ class VoiceNotesContentTest {
 
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Before
+    fun enableAccessibilityChecks() = composeRule.enableAccessibilityChecks()
 
     private val sentIntents = mutableListOf<VoiceNotesIntent>()
 
@@ -67,7 +73,7 @@ class VoiceNotesContentTest {
 
         composeRule.onNodeWithText(string(R.string.feature_voicenotes_impl_today)).assertIsDisplayed()
         composeRule.onNodeWithText("Sprint planning sync").assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.feature_voicenotes_impl_chip_waiting_for_network))
+        composeRule.onNodeWithContentDescription(string(R.string.feature_voicenotes_impl_chip_waiting_for_network))
             .assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.feature_voicenotes_impl_read_note)).performClick()
 
@@ -109,6 +115,7 @@ class VoiceNotesContentTest {
         setContent(loaded().copy(recorder = RecorderState.Recording("r", 192.seconds, 40)))
 
         composeRule.onNodeWithText("03:12").assertIsDisplayed()
+            .assertTextContains(string(R.string.feature_voicenotes_impl_recording_label))
         composeRule.onNodeWithContentDescription(string(R.string.feature_voicenotes_impl_stop)).performClick()
 
         assertEquals(listOf<VoiceNotesIntent>(VoiceNotesIntent.StopRecording), sentIntents)

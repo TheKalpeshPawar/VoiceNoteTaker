@@ -4,7 +4,7 @@ import com.google.protobuf.kotlin.toByteString
 import com.thekalpeshpawar.recap.core.data.crypto.ApiKeyCipher
 import com.thekalpeshpawar.recap.core.data.crypto.EncryptedKey
 import com.thekalpeshpawar.recap.core.data.repository.FakeDataStore
-import com.thekalpeshpawar.recap.core.datastore.RecapPreferences
+import com.thekalpeshpawar.recap.core.datastore.StoredApiKey
 import com.thekalpeshpawar.recap.core.datastore.copy
 import com.thekalpeshpawar.recap.core.model.ApiKeyState
 import kotlinx.coroutines.flow.first
@@ -33,7 +33,7 @@ class KeystoreApiKeyRepositoryTest {
     private val testKey = "AIzaTestKey1234"
     private val testIv = byteArrayOf(1, 2, 3)
 
-    private val dataStore = FakeDataStore(RecapPreferences.getDefaultInstance())
+    private val dataStore = FakeDataStore(StoredApiKey.getDefaultInstance())
     private val apiKeyCipher: ApiKeyCipher = mock()
 
     @Before
@@ -49,7 +49,7 @@ class KeystoreApiKeyRepositoryTest {
     }
 
     private fun TestScope.createRepository() = KeystoreApiKeyRepository(
-        preferencesDataStore = dataStore,
+        keyDataStore = dataStore,
         apiKeyCipher = apiKeyCipher,
         ioDispatcher = StandardTestDispatcher(testScheduler),
     )
@@ -57,8 +57,8 @@ class KeystoreApiKeyRepositoryTest {
     private suspend fun storeEncryptedKey(key: String) {
         dataStore.updateData {
             it.copy {
-                apiKeyCiphertext = key.reversed().encodeToByteArray().toByteString()
-                apiKeyIv = testIv.toByteString()
+                ciphertext = key.reversed().encodeToByteArray().toByteString()
+                iv = testIv.toByteString()
             }
         }
     }
@@ -70,9 +70,9 @@ class KeystoreApiKeyRepositoryTest {
         repository.saveKey(testKey)
 
         val stored = dataStore.data.first()
-        assertContentEquals(testKey.reversed().encodeToByteArray(), stored.apiKeyCiphertext.toByteArray())
-        assertContentEquals(testIv, stored.apiKeyIv.toByteArray())
-        assertFalse(stored.apiKeyCiphertext.toByteArray().contentEquals(testKey.encodeToByteArray()))
+        assertContentEquals(testKey.reversed().encodeToByteArray(), stored.ciphertext.toByteArray())
+        assertContentEquals(testIv, stored.iv.toByteArray())
+        assertFalse(stored.ciphertext.toByteArray().contentEquals(testKey.encodeToByteArray()))
     }
 
     @Test
@@ -93,8 +93,8 @@ class KeystoreApiKeyRepositoryTest {
 
         assertNull(repository.currentKey())
         val stored = dataStore.data.first()
-        assertTrue(stored.apiKeyCiphertext.isEmpty)
-        assertTrue(stored.apiKeyIv.isEmpty)
+        assertTrue(stored.ciphertext.isEmpty)
+        assertTrue(stored.iv.isEmpty)
     }
 
     @Test
@@ -159,7 +159,7 @@ class KeystoreApiKeyRepositoryTest {
     fun `keyForRequest loads the stored key once on the first request`() {
         runBlocking { storeEncryptedKey(testKey) }
         val repository = KeystoreApiKeyRepository(
-            preferencesDataStore = dataStore,
+            keyDataStore = dataStore,
             apiKeyCipher = apiKeyCipher,
             ioDispatcher = UnconfinedTestDispatcher(),
         )

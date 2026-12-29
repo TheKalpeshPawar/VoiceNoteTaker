@@ -1,0 +1,11 @@
+syntax = "proto3";
+option java_package = "com.thekalpeshpawar.recap.core.datastore";
+option java_multiple_files = true;
+
+/* The Gemini API key, encrypted, in its own file so backups can leave it out. */
+message StoredApiKey {
+  /* AES-GCM ciphertext of the key; empty when no key is stored. */
+  bytes ciphertext = 1;
+  /* GCM initialisation vector used to encrypt the key; empty when no key is stored. */
+  bytes iv = 2;
+}

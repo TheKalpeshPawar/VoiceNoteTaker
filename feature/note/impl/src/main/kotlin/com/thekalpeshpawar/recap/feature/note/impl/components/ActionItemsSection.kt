@@ -24,6 +24,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.thekalpeshpawar.recap.core.model.ActionItem
@@ -128,15 +130,23 @@ internal fun TaskChips(owner: String?, dueDate: java.time.LocalDate?) {
     if (owner == null && dueDate == null) return
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (owner != null) {
-            AssistChip(onClick = {}, label = { Text(owner) }, enabled = false, colors = chipColors())
-        }
-        if (dueDate != null) {
             AssistChip(
                 onClick = {},
-                label = { Text(dueDate.format(DateTimeFormatter.ofPattern("EEE, d MMM"))) },
+                label = { Text(owner) },
+                enabled = false,
+                colors = chipColors(),
+                modifier = Modifier.clearAndSetSemantics { contentDescription = owner },
+            )
+        }
+        if (dueDate != null) {
+            val date = dueDate.format(DateTimeFormatter.ofPattern("EEE, d MMM"))
+            AssistChip(
+                onClick = {},
+                label = { Text(date) },
                 leadingIcon = { Icon(Icons.Outlined.CalendarToday, contentDescription = null, Modifier.size(16.dp)) },
                 enabled = false,
                 colors = chipColors(),
+                modifier = Modifier.clearAndSetSemantics { contentDescription = date },
             )
         }
     }

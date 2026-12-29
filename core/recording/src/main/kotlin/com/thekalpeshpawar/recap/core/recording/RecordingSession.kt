@@ -44,6 +44,9 @@ class RecordingSession @Inject constructor(
     companion object {
         val MAX_DURATION = 10.minutes
         val SAMPLE_INTERVAL = 100.milliseconds
+
+        /** Free storage a recording needs before it starts: twice a ten-minute recording of about 2.4 MB. */
+        const val MIN_FREE_BYTES = 5L * 1024 * 1024
     }
 
     private val _state = MutableStateFlow<RecorderState>(RecorderState.Idle)
@@ -65,6 +68,11 @@ class RecordingSession @Inject constructor(
                 _state.value is RecorderState.Idle ||
                 _state.value is RecorderState.Failed
             ) {
+                if (!recordingFiles.hasRoomFor(MIN_FREE_BYTES)) {
+                    _state.value = RecorderState.Failed(RecorderFailure.STORAGE_FULL)
+                    _outcomes.emit(RecordingOutcome.FAILED_TO_START)
+                    return@withLock
+                }
                 val id = UUID.randomUUID().toString()
                 val file = recordingFiles.fileFor(id)
 

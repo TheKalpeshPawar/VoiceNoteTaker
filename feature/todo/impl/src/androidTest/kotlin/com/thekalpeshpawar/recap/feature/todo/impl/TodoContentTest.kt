@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -14,6 +15,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.thekalpeshpawar.recap.core.designsystem.theme.RecapTheme
 import com.thekalpeshpawar.recap.core.model.ActionItem
 import com.thekalpeshpawar.recap.core.model.TodoItem
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.time.LocalDate
@@ -23,6 +25,9 @@ class TodoContentTest {
 
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Before
+    fun enableAccessibilityChecks() = composeRule.enableAccessibilityChecks()
 
     private val sentIntents = mutableListOf<TodoIntent>()
 

@@ -1,17 +1,14 @@
 package com.thekalpeshpawar.recap.core.data.repository.impl
 
-import com.google.protobuf.kotlin.toByteString
 import com.thekalpeshpawar.recap.core.data.DefaultModels
 import com.thekalpeshpawar.recap.core.data.repository.FakeDataStore
 import com.thekalpeshpawar.recap.core.datastore.RecapPreferences
-import com.thekalpeshpawar.recap.core.datastore.copy
 import com.thekalpeshpawar.recap.core.model.AppSettings
 import com.thekalpeshpawar.recap.core.model.RetryStrategy
 import com.thekalpeshpawar.recap.core.model.ThemeMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
-import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 
 class DataStoreSettingsRepositoryTest {
@@ -56,24 +53,6 @@ class DataStoreSettingsRepositoryTest {
         repository.setTranscriptionModel("gemini-3.8-flash")
 
         assertEquals("gemini-3.5-flash", repository.settings.first().summaryModel)
-    }
-
-    @Test
-    fun `saving a model keeps the stored api key`() = runTest {
-        val ciphertext = byteArrayOf(1, 2, 3)
-        val iv = byteArrayOf(4, 5, 6)
-        dataStore.updateData {
-            it.copy {
-                apiKeyCiphertext = ciphertext.toByteString()
-                apiKeyIv = iv.toByteString()
-            }
-        }
-
-        repository.setTranscriptionModel("gemini-3.5-flash")
-
-        val stored = dataStore.data.first()
-        assertContentEquals(ciphertext, stored.apiKeyCiphertext.toByteArray())
-        assertContentEquals(iv, stored.apiKeyIv.toByteArray())
     }
 
     @Test

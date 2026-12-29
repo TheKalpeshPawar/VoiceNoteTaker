@@ -1,14 +1,20 @@
 package com.thekalpeshpawar.recap.feature.note.impl
 
 import androidx.annotation.StringRes
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
 import com.thekalpeshpawar.recap.core.designsystem.theme.RecapTheme
@@ -16,6 +22,7 @@ import com.thekalpeshpawar.recap.core.model.ActionItemStatus
 import com.thekalpeshpawar.recap.core.model.AudioState
 import com.thekalpeshpawar.recap.core.model.ProcessingStatus
 import com.thekalpeshpawar.recap.core.model.VoiceNote
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -26,6 +33,9 @@ class NoteContentTest {
 
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Before
+    fun enableAccessibilityChecks() = composeRule.enableAccessibilityChecks()
 
     private val sentIntents = mutableListOf<NoteIntent>()
 
@@ -222,5 +232,16 @@ class NoteContentTest {
         composeRule.onNodeWithText(string(R.string.feature_note_impl_try_again)).performClick()
 
         assertEquals(listOf<NoteIntent>(NoteIntent.GenerateActionItems), sentIntents)
+    }
+
+    @Test
+    fun theWaveformIsAnAdjustablePlaybackPositionForAccessibilityServices() {
+        show(ready())
+
+        val waveform = composeRule.onNodeWithContentDescription(string(R.string.feature_note_impl_playback_position))
+        waveform.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "0:00 / 1:40"))
+        waveform.performSemanticsAction(SemanticsActions.SetProgress) { it(0.5f) }
+
+        assertEquals(listOf<NoteIntent>(NoteIntent.Seek(0.5f)), sentIntents)
     }
 }

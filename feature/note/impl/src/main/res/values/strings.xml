@@ -11,6 +11,7 @@
     <string name="feature_note_impl_play">Play</string>
     <string name="feature_note_impl_pause">Pause</string>
     <string name="feature_note_impl_position">%1$s / %2$s</string>
+    <string name="feature_note_impl_playback_position">Playback position</string>
     <string name="feature_note_impl_play_failed">Couldn\'t play this recording.</string>
     <string name="feature_note_impl_audio_missing">This audio no longer exists. Your notes are safe.</string>
     <string name="feature_note_impl_processing">Making notes…</string>

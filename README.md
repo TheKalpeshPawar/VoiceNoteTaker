@@ -62,8 +62,3 @@ keyPassword=...
 ```
 ./gradlew assembleRelease
 ```
-
-## Licence
-
-Recap is licensed under the [Apache License 2.0](LICENSE). The Gradle convention plugins in `build-logic` are adapted
-from [Now in Android](https://github.com/android/nowinandroid), also under the Apache License 2.0.

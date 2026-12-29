@@ -14,13 +14,18 @@ val localProperties = Properties().apply {
 }
 val debugGeminiApiKey: String = localProperties.getProperty("GEMINI_API_KEY", "")
 
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
 android {
     namespace = "com.thekalpeshpawar.recap"
 
     defaultConfig {
         applicationId = "com.thekalpeshpawar.recap"
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
@@ -34,14 +39,29 @@ android {
         buildConfig = true
     }
 
+    signingConfigs {
+        if (!keystoreProperties.isEmpty) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             buildConfigField("String", "GEMINI_API_KEY", "\"$debugGeminiApiKey\"")
         }
         release {
             buildConfigField("String", "GEMINI_API_KEY", "\"\"")
+            signingConfig = signingConfigs.findByName("release")
             optimization {
-                enable = false
+                enable = true
+                keepRules {
+                    files.add(file("proguard-rules.pro"))
+                }
             }
         }
     }

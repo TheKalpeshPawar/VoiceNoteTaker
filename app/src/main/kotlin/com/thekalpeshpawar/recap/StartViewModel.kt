@@ -3,6 +3,7 @@ package com.thekalpeshpawar.recap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.thekalpeshpawar.recap.core.data.repository.SettingsRepository
+import com.thekalpeshpawar.recap.core.model.ThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +23,7 @@ enum class StartDestination {
     Main,
 }
 
-/** Reads the onboarding flag once to decide [start]. */
+/** Reads the onboarding flag to decide [start], and the theme choice to draw the first frame in [themeMode]. */
 @HiltViewModel
 class StartViewModel @Inject constructor(
     settingsRepository: SettingsRepository,
@@ -32,4 +33,9 @@ class StartViewModel @Inject constructor(
     val start: StateFlow<StartDestination> = settingsRepository.onboardingCompleted
         .map { completed -> if (completed) StartDestination.Main else StartDestination.Onboarding }
         .stateIn(viewModelScope, SharingStarted.Eagerly, StartDestination.Loading)
+
+    /** The saved theme choice; null until it has been read. */
+    val themeMode: StateFlow<ThemeMode?> = settingsRepository.settings
+        .map { it.themeMode }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 }

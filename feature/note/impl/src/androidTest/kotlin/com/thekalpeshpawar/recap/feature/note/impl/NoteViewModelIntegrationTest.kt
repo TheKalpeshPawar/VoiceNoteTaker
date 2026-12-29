@@ -21,6 +21,7 @@ import com.thekalpeshpawar.recap.core.model.NewActionItem
 import com.thekalpeshpawar.recap.core.model.ProcessingJob
 import com.thekalpeshpawar.recap.core.model.ProcessingStatus
 import com.thekalpeshpawar.recap.core.model.RetryStrategy
+import com.thekalpeshpawar.recap.core.model.ThemeMode
 import com.thekalpeshpawar.recap.core.playback.AudioPlayer
 import com.thekalpeshpawar.recap.core.playback.PlaybackController
 import com.thekalpeshpawar.recap.feature.note.api.navigation.NoteRoute
@@ -250,6 +251,7 @@ class NoteViewModelIntegrationTest {
     override val onboardingCompleted = kotlinx.coroutines.flow.flowOf(true)
     override suspend fun setOnboardingCompleted() = Unit
     override suspend fun setTaskRemindersEnabled(enabled: Boolean) = Unit
+    override suspend fun setThemeMode(mode: ThemeMode) = Unit
     }
 
     /** Player that plays nothing; these tests do not play audio. */

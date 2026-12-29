@@ -13,6 +13,7 @@ import com.thekalpeshpawar.recap.core.model.RetryStrategy
 import com.thekalpeshpawar.recap.core.model.VoiceNote
 import com.thekalpeshpawar.recap.core.model.VoiceNoteCard
 import com.thekalpeshpawar.recap.core.model.WaitingReason
+import com.thekalpeshpawar.recap.core.model.ThemeMode
 import com.thekalpeshpawar.recap.core.network.NetworkError
 import com.thekalpeshpawar.recap.core.network.dataSource.GeminiNetworkDataSource
 import com.thekalpeshpawar.recap.core.network.model.ModelListResponse
@@ -168,6 +169,7 @@ class FakeSettingsRepository(
     override val onboardingCompleted = kotlinx.coroutines.flow.flowOf(true)
     override suspend fun setOnboardingCompleted() = Unit
     override suspend fun setTaskRemindersEnabled(enabled: Boolean) = Unit
+    override suspend fun setThemeMode(mode: ThemeMode) = Unit
 }
 
 /**

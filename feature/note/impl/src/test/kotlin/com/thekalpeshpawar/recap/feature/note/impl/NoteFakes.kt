@@ -18,6 +18,7 @@ import com.thekalpeshpawar.recap.core.model.RetryStrategy
 import com.thekalpeshpawar.recap.core.model.VoiceNote
 import com.thekalpeshpawar.recap.core.model.VoiceNoteCard
 import com.thekalpeshpawar.recap.core.model.WaitingReason
+import com.thekalpeshpawar.recap.core.model.ThemeMode
 import com.thekalpeshpawar.recap.core.playback.AudioPlayer
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -143,6 +144,7 @@ class FakeNoteSettings : SettingsRepository {
     override val onboardingCompleted = kotlinx.coroutines.flow.flowOf(true)
     override suspend fun setOnboardingCompleted() = Unit
     override suspend fun setTaskRemindersEnabled(enabled: Boolean) = Unit
+    override suspend fun setThemeMode(mode: ThemeMode) = Unit
 }
 
 /**

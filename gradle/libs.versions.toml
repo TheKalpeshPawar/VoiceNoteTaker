@@ -1,4 +1,5 @@
 [versions]
+aboutLibraries = "14.2.1"
 androidDesugarJdkLibs = "2.1.5"
 androidxTracing = "2.0.4"
 agp = "9.3.3"
@@ -44,6 +45,7 @@ room = "2.8.5"
 androidxTestCore = "1.7.0"
 androidxTestRules = "1.7.0"
 androidxTestRunner = "1.7.0"
+androidxTestOrchestrator = "1.6.1"
 
 mockitoKotlin = "6.4.0"
 robolectric = "4.17"
@@ -54,6 +56,7 @@ uiTestJunit4 = "1.12.1"
 junit4 = "4.13.2"
 
 [libraries]
+aboutlibraries-compose-m3 = { group = "com.mikepenz", name = "aboutlibraries-compose-m3", version.ref = "aboutLibraries" }
 android-desugarJdkLibs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "androidDesugarJdkLibs" }
 androidx-tracing-ktx = { group = "androidx.tracing", name = "tracing-ktx", version.ref = "androidxTracing" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -135,6 +138,7 @@ retrofit-kotlin-serialization = { group = "com.squareup.retrofit2", name = "conv
 androidx-test-core = { group = "androidx.test", name = "core", version.ref = "androidxTestCore" }
 androidx-test-rules = { group = "androidx.test", name = "rules", version.ref = "androidxTestRules" }
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestRunner" }
+androidx-test-orchestrator = { group = "androidx.test", name = "orchestrator", version.ref = "androidxTestOrchestrator" }
 
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
 junit = { module = "junit:junit", version.ref = "junit4" }
@@ -159,6 +163,7 @@ room-gradlePlugin = { group = "androidx.room", name = "room-gradle-plugin", vers
 androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4", version.ref = "uiTestJunit4" }
 
 [plugins]
+aboutlibraries-android = { id = "com.mikepenz.aboutlibraries.plugin.android", version.ref = "aboutLibraries" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 android-lint = { id = "com.android.lint", version.ref = "agp" }

@@ -7,6 +7,7 @@ import com.thekalpeshpawar.recap.core.datastore.RecapPreferences
 import com.thekalpeshpawar.recap.core.datastore.copy
 import com.thekalpeshpawar.recap.core.model.AppSettings
 import com.thekalpeshpawar.recap.core.model.RetryStrategy
+import com.thekalpeshpawar.recap.core.model.ThemeMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -113,5 +114,27 @@ class DataStoreSettingsRepositoryTest {
         repository.setTaskRemindersEnabled(false)
 
         assertEquals(false, repository.settings.first().taskRemindersEnabled)
+    }
+
+    @Test
+    fun `the theme follows the system on a fresh store and a chosen theme is read back with the other settings kept`() = runTest {
+        assertEquals(ThemeMode.SYSTEM, repository.settings.first().themeMode)
+        repository.setSummaryModel("gemini-3.5-flash")
+
+        repository.setThemeMode(ThemeMode.DARK)
+
+        assertEquals(ThemeMode.DARK, repository.settings.first().themeMode)
+        assertEquals("gemini-3.5-flash", repository.settings.first().summaryModel)
+        repository.setThemeMode(ThemeMode.LIGHT)
+        assertEquals(ThemeMode.LIGHT, repository.settings.first().themeMode)
+        repository.setThemeMode(ThemeMode.SYSTEM)
+        assertEquals(ThemeMode.SYSTEM, repository.settings.first().themeMode)
+    }
+
+    @Test
+    fun `an unknown stored theme number follows the system`() = runTest {
+        dataStore.updateData { it.toBuilder().setThemeModeValue(42).build() }
+
+        assertEquals(ThemeMode.SYSTEM, repository.settings.first().themeMode)
     }
 }

@@ -62,49 +62,6 @@ in one transaction and deletes the upload. Network and server errors are retried
 settings (Off, Fixed, Linear or Exponential, five attempts at most); a rate limit waits for the delay Gemini asks
 for, without counting as a failure.
 
-### Modules
-
-The project follows the [Now in Android](https://github.com/android/nowinandroid) module layout, with Gradle
-convention plugins in `build-logic` and an `api` and `impl` split for every feature.
-
-```mermaid
-flowchart TB
-    app --> fv["feature:voicenotes"] & fn["feature:note"] & ft["feature:todo"] & fo["feature:onboarding"] & fs["feature:settings"]
-    app --> sync["sync:work"]
-    fv & fn & ft & fo & fs --> data["core:data"] & ui["core:ui"]
-    fv --> rec["core:recording"] & play["core:playback"]
-    fn --> play
-    sync --> data & net["core:network"] & notif["core:notifications"]
-    rec --> data & notif
-    data --> db["core:database"] & ds["core:datastore"] & net & model["core:model"]
-    ui --> ds2["core:designsystem"]
-```
-
-Features never depend on another feature's `impl`: navigation goes through the `api` routes, and the To-do tab is
-placed into the main screen as a content slot by the app's navigation graph.
-
-## Tech stack
-
-| Area | Libraries |
-|---|---|
-| UI | Jetpack Compose, Material 3, Navigation Compose with type-safe routes |
-| Architecture | MVI per screen (one State, sealed Intents, one-off Effects), Hilt |
-| Data | Room (with a migration and schema tests), Proto DataStore, Android Keystore (AES-GCM) |
-| Background | Foreground service (microphone), WorkManager with Hilt workers |
-| Network | Retrofit, OkHttp, kotlinx.serialization, Gemini Files API and Interactions API |
-| Media | MediaRecorder (AAC in MPEG-4), Media3 ExoPlayer |
-| Testing | JUnit, coroutines-test, MockWebServer, Room and WorkManager test helpers, Compose UI tests with accessibility checks, Roborazzi screenshot tests |
-| Release | R8 with resource shrinking, AboutLibraries for the licences screen |
-
-## Get a free Gemini API key
-
-1. Open [Google AI Studio](https://aistudio.google.com/apikey) and sign in with a Google account.
-2. Create an API key and copy it.
-3. Paste it into Recap during the first launch, or later in Settings under Gemini API key.
-
-Recap checks the key with Gemini before saving it. Without a network it saves the key unchecked and checks it on first
-use. Without any key, recordings are kept and wait until one is added.
-
 ## Building
 
 Requirements: the Android SDK with platform 37. The Gradle daemon runs on JDK 25, which Gradle downloads by itself

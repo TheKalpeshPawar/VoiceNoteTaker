@@ -22,7 +22,8 @@ is online and a key is set, and they survive the app being closed or the phone r
 ## Features
 
 * **Recording** in a microphone foreground service that keeps going with the screen off, with Pause, Resume and Stop
-  in the app and in the notification. Recordings are capped at ten minutes.
+  in the app and in the notification. Recap records its own audio (there is no import) as AAC in an MPEG-4 file in the
+  app's private storage, and recordings are capped at ten minutes.
 * **One Gemini request per recording** returns the transcript, a title and a two to three sentence summary as
   schema-constrained JSON. The transcript is in the language spoken.
 * **Action items on demand**: tasks with their owner ("Me" for the speaker) and an ISO due date worked out from the
@@ -43,7 +44,9 @@ is online and a key is set, and they survive the app being closed or the phone r
 flowchart LR
     UI["Compose UI (MVI)"] -->|intents| VM[ViewModels]
     VM -->|reads Flows| Room[(Room)]
-    Service[Recording service] -->|row and .m4a file| Room
+    Service[Recording service] -->|recording row| Room
+    Service -->|audio file| Files[(App storage)]
+    Files -->|audio| Workers
     Service -->|enqueue| WM[WorkManager]
     WM --> Workers[Processing, summary and action item workers]
     Workers -->|"Files API upload, Interactions API"| Gemini[(Gemini API)]
@@ -138,18 +141,6 @@ keyPassword=...
 The instrumented tests cover the Room DAOs and the database migration, the Keystore cipher, WorkManager scheduling with
 the test driver, the screens with Compose UI tests (with accessibility checks switched on) and a first-launch test
 through the real activity.
-
-## Known limitations
-
-* The free tier of the Gemini API has small daily limits, and busy models sometimes answer "high demand". Recap waits
-  and retries on its own; picking another model in settings is the way to continue when a model's quota runs out.
-* Due dates of action items are only as good as the model's reading of the recording; the lighter models sometimes
-  resolve relative dates wrongly.
-* The API key is not part of backups or device transfers, so it has to be entered again on a new phone.
-* Audio is left out of cloud backups to keep them under Android's size limit; it moves to a new phone only with a
-  device-to-device transfer.
-* Recordings stop at ten minutes, and summaries are written in English.
-* There is no search, no sign-in and no sync between devices.
 
 ## Licence
 

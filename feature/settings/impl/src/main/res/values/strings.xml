@@ -51,4 +51,7 @@
     <string name="feature_settings_impl_app_name">Recap</string>
     <string name="feature_settings_impl_version">Version %1$s</string>
     <string name="feature_settings_impl_licences">Open-source licences</string>
+    <string name="feature_settings_impl_recap_copyright">Copyright 2026 Kalpesh Pawar. Licensed under the Apache License, Version 2.0.</string>
+    <string name="feature_settings_impl_other_libraries">Recap also uses open-source libraries released under the same Apache License 2.0, shown below.</string>
+    <string name="feature_settings_impl_protobuf">Protocol Buffers</string>
 </resources>

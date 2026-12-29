@@ -9,7 +9,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import com.thekalpeshpawar.recap.BuildConfig
-import com.thekalpeshpawar.recap.R
 import com.thekalpeshpawar.recap.StartDestination
 import com.thekalpeshpawar.recap.feature.note.api.navigation.navigateToNote
 import com.thekalpeshpawar.recap.feature.note.impl.navigation.noteScreen
@@ -69,7 +68,7 @@ fun RecapNavHost(
             onBack = navController::popBackStack,
             onOpenLicences = { navController.navigateToLicences() },
         )
-        licencesScreen(libraries = R.raw.aboutlibraries, onBack = navController::popBackStack)
+        licencesScreen(onBack = navController::popBackStack)
     }
 }
 

@@ -142,18 +142,6 @@ The instrumented tests cover the Room DAOs and the database migration, the Keyst
 the test driver, the screens with Compose UI tests (with accessibility checks switched on) and a first-launch test
 through the real activity.
 
-## Known limitations
-
-* The free tier of the Gemini API has small daily limits, and busy models sometimes answer "high demand". Recap waits
-  and retries on its own; picking another model in settings is the way to continue when a model's quota runs out.
-* Due dates of action items are only as good as the model's reading of the recording; the lighter models sometimes
-  resolve relative dates wrongly.
-* The API key is not part of backups or device transfers, so it has to be entered again on a new phone.
-* Audio is left out of cloud backups to keep them under Android's size limit; it moves to a new phone only with a
-  device-to-device transfer.
-* Recordings stop at ten minutes, and summaries are written in English.
-* There is no search, no sign-in and no sync between devices.
-
 ## Licence
 
 Recap is licensed under the [Apache License 2.0](LICENSE). The Gradle convention plugins in `build-logic` are adapted
